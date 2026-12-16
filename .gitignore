@@ -1,0 +1,17 @@
+node_modules
+.next
+.env
+.env.local
+.env*.local
+*.log
+.DS_Store
+
+# Cloudflare / OpenNext
+.open-next
+.wrangler
+.dev.vars
+worker-configuration.d.ts
+
+# TS incremental build cache
+tsconfig.tsbuildinfo
+next-env.d.ts

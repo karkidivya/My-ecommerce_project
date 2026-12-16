@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pahiran",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2025-08-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+
+  // Static assets (CSS, fonts, _next/static, /public) served from Cloudflare's edge
+  "assets": {
+    "binding": "ASSETS",
+    "directory": ".open-next/assets"
+  },
+
+  // Public (non-secret) env vars. Secrets are set via:
+  //   npx wrangler secret put DATABASE_URL
+  //   npx wrangler secret put JWT_SECRET
+  //   npx wrangler secret put ADMIN_PASSWORD
+  "vars": {
+    "NEXT_PUBLIC_APP_NAME": "Pahiran",
+    "NEXT_PUBLIC_APP_URL": "https://pahiran.com.np",
+    // Cloudinary (for admin photo uploads). Create an *unsigned* upload preset.
+    "NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME": "",
+    "NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET": "pahiran_unsigned"
+  },
+
+  "observability": {
+    "enabled": true
+  }
+}
