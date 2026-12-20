@@ -14,7 +14,7 @@ import { bagCount, useBag, useHydrated } from '@/lib/cart/store';
 import { cn, formatPrice } from '@/lib/utils';
 import { BagLink } from '../bag-link';
 import { WhatsAppIcon } from '../chat-icons';
-import { createShopScene, layoutShop, type ShopScene } from './scene';
+import { AXIS_LOCK_PX, createShopScene, layoutShop, type ShopScene } from './scene';
 import { TryOnSheet } from './try-on-sheet';
 import type { VRRack } from './types';
 
@@ -48,7 +48,10 @@ export function VirtualShop({ racks, shop }: { racks: VRRack[]; shop: Shop }) {
   const K = stations.length;
 
   const outerRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const unitRef = useRef<HTMLDivElement>(null); // 100svh: the scroll distance between two stops
   const hostRef = useRef<HTMLDivElement>(null);
+  const goToRef = useRef<(i: number) => void>(() => {});
   const sceneRef = useRef<ShopScene | null>(null);
   const focusRef = useRef<number[]>(racks.map(() => 0));
   const sheetPushed = useRef(false);
@@ -105,20 +108,125 @@ export function VirtualShop({ racks, shop }: { racks: VRRack[]; shop: Shop }) {
     const outer = outerRef.current;
     const host = hostRef.current;
     if (!outer || !host) return;
+    const stage = stageRef.current;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let cancelled = false;
     let current = 0;
     let stopped = true;
     let raf = 0;
-
-    // Ease scrolling to rest at each stop.
     const html = document.documentElement;
-    const prevSnap = html.style.scrollSnapType;
-    html.style.scrollSnapType = 'y proximity';
 
-    const progress = () => {
-      const total = outer.offsetHeight - window.innerHeight;
-      return total > 0 ? clamp(-outer.getBoundingClientRect().top / total, 0, 1) * (K - 1) : 0;
+    // ── Where we are: one stop every 100svh of scrolling ──
+    // svh, not the window height, so the phone's address bar sliding in and
+    // out can't shift the stops.
+    const unit = () => unitRef.current?.offsetHeight || window.innerHeight;
+    const outerTop = () => outer.getBoundingClientRect().top + window.scrollY;
+    const progress = () => clamp((window.scrollY - outerTop()) / unit(), 0, K - 1);
+
+    // ── Gliding to a stop (our own animation, so it always finishes the same way) ──
+    let settled = Math.round(progress()); // the stop we last came to rest at
+    let anim = 0;
+    let animating = false;
+    let touching = false;
+    let idle = 0;
+    const stopGlide = () => {
+      cancelAnimationFrame(anim);
+      animating = false;
+    };
+    const glideTo = (i: number) => {
+      stopGlide();
+      const target = clamp(Math.round(i), 0, K - 1);
+      settled = target;
+      const from = window.scrollY;
+      const to = outerTop() + target * unit();
+      if (reduced || Math.abs(to - from) < 2) {
+        window.scrollTo(0, to);
+        return;
+      }
+      const dur = clamp(380 + (160 * Math.abs(to - from)) / unit(), 420, 1000);
+      const t0 = performance.now();
+      animating = true;
+      const tick = (now: number) => {
+        const k = Math.min(1, (now - t0) / dur);
+        const e = k < 0.5 ? 4 * k * k * k : 1 - (-2 * k + 2) ** 3 / 2;
+        window.scrollTo(0, from + (to - from) * e);
+        if (k < 1) anim = requestAnimationFrame(tick);
+        else animating = false;
+      };
+      anim = requestAnimationFrame(tick);
+    };
+    goToRef.current = glideTo;
+
+    // Never rest between two stops: once scrolling (wheel, trackpad, keys)
+    // goes quiet, carry on to the next stop in that direction, or fall back
+    // if it was only a nudge.
+    const settle = () => {
+      if (animating || touching || sheetOpen.current) return;
+      const s = progress();
+      const near = Math.round(s);
+      if (Math.abs(s - near) < 0.01) {
+        settled = near;
+        return;
+      }
+      glideTo(s > settled ? Math.ceil(s - 0.08) : s < settled ? Math.floor(s + 0.08) : near);
+    };
+    const settleSoon = () => {
+      clearTimeout(idle);
+      idle = window.setTimeout(settle, 150);
+    };
+
+    // ── Touch: one swipe up or down = one stop, like stories ──
+    // The stage takes touches itself (touch-action: none), so a sideways
+    // flick on the rail can't scroll the page and a pull at the top can't
+    // reload it. The first few pixels decide: sideways = rail (scene.ts),
+    // up/down = walk.
+    type Gesture = {
+      id: number;
+      x0: number;
+      y0: number;
+      sy0: number;
+      from: number;
+      mode: 'pending' | 'walk' | 'rail';
+      pts: { t: number; y: number }[];
+    };
+    let g: Gesture | null = null;
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.pointerType === 'mouse' || !e.isPrimary || sheetOpen.current) return;
+      stopGlide();
+      touching = true;
+      g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, sy0: window.scrollY, from: Math.round(progress()), mode: 'pending', pts: [{ t: e.timeStamp, y: e.clientY }] };
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (!g || e.pointerId !== g.id) return;
+      const dx = e.clientX - g.x0;
+      const dy = e.clientY - g.y0;
+      if (g.mode === 'pending') {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < AXIS_LOCK_PX) return;
+        g.mode = Math.abs(dy) > Math.abs(dx) ? 'walk' : 'rail';
+      }
+      if (g.mode !== 'walk') return;
+      window.scrollTo(0, g.sy0 - dy); // the aisle follows the finger
+      g.pts.push({ t: e.timeStamp, y: e.clientY });
+      while (g.pts.length > 2 && e.timeStamp - g.pts[0].t > 100) g.pts.shift();
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (!g || e.pointerId !== g.id) return;
+      const d = g;
+      g = null;
+      touching = false;
+      if (d.mode !== 'walk') {
+        settleSoon();
+        return;
+      }
+      const first = d.pts[0];
+      const v = (e.clientY - first.y) / Math.max(16, e.timeStamp - first.t); // px/ms; up is negative
+      const dy = e.clientY - d.y0;
+      const dir = Math.abs(v) > 0.3 ? -Math.sign(v) : Math.abs(dy) > 40 ? -Math.sign(dy) : 0;
+      const s = progress();
+      glideTo(dir > 0 ? Math.max(d.from + 1, Math.round(s)) : dir < 0 ? Math.min(d.from - 1, Math.round(s)) : d.from);
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) stopGlide(); // the visitor takes over
     };
     const walk = () => {
       const s = progress();
@@ -137,10 +245,18 @@ export function VirtualShop({ racks, shop }: { racks: VRRack[]; shop: Shop }) {
     const onScroll = () => {
       cancelAnimationFrame(raf);
       raf = requestAnimationFrame(walk);
+      if (!animating && !touching) settleSoon();
     };
     const onKey = (e: KeyboardEvent) => {
+      if (sheetOpen.current || e.altKey || e.ctrlKey || e.metaKey) return;
+      const walkDir = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 }[e.key];
+      if (walkDir) {
+        e.preventDefault();
+        glideTo(Math.round(progress()) + (e.key === ' ' && e.shiftKey ? -1 : walkDir));
+        return;
+      }
       const r = stations[current]?.rack;
-      if (r == null || !stopped || sheetOpen.current || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      if (r == null || !stopped || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
       e.preventDefault();
       sceneRef.current?.step(r, e.key === 'ArrowRight' ? 1 : -1);
     };
@@ -186,25 +302,30 @@ export function VirtualShop({ racks, shop }: { racks: VRRack[]; shop: Shop }) {
 
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('keydown', onKey);
+    window.addEventListener('wheel', onWheel, { passive: true });
+    stage?.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
     return () => {
       cancelled = true;
-      html.style.scrollSnapType = prevSnap;
+      stopGlide();
+      clearTimeout(idle);
+      goToRef.current = () => {};
       cancelAnimationFrame(raf);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('wheel', onWheel);
+      stage?.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
   }, [racks, stations, K, shop.name, shop.hours, openSheet]);
 
-  const toStation = (i: number) => {
-    const outer = outerRef.current;
-    if (!outer) return;
-    const top = outer.getBoundingClientRect().top + window.scrollY;
-    const step = (outer.offsetHeight - window.innerHeight) / (K - 1);
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({ top: top + clamp(i, 0, K - 1) * step, behavior: reduced ? 'auto' : 'smooth' });
-  };
+  const toStation = (i: number) => goToRef.current(i);
 
   const st = stations[station];
   const rackIdx = st?.rack;
@@ -229,13 +350,12 @@ export function VirtualShop({ racks, shop }: { racks: VRRack[]; shop: Shop }) {
   }
 
   return (
-    <div ref={outerRef} className="relative bg-[#141a17]" style={{ height: `${K * 100}svh` }}>
-      {/* Scroll stops, one per station */}
-      {stations.map((s, i) => (
-        <div key={s.key} aria-hidden className="pointer-events-none absolute inset-x-0 h-px snap-start" style={{ top: `${i * 100}svh` }} />
-      ))}
+    // Stops are 100svh apart; the extra 100lvh keeps the last stop reachable
+    // even when the phone's address bar is hidden.
+    <div ref={outerRef} className="relative bg-[#141a17]" style={{ height: `calc(${K - 1} * 100svh + 100lvh)` }}>
+      <div ref={unitRef} aria-hidden className="pointer-events-none invisible absolute left-0 top-0 h-[100svh] w-px" />
 
-      <div className="sticky top-0 h-[100svh] select-none overflow-hidden">
+      <div ref={stageRef} className="sticky top-0 h-[100svh] touch-none select-none overflow-hidden">
         <div ref={hostRef} className="absolute inset-0" />
 
         {/* Soft vignette for depth */}
@@ -265,7 +385,7 @@ export function VirtualShop({ racks, shop }: { racks: VRRack[]; shop: Shop }) {
         {/* Top bar */}
         <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-black/45 to-transparent px-3 pb-8 pt-3">
           <div className="flex items-center justify-between gap-2">
-            <Link href="/" aria-label={`Leave the virtual shop, back to ${shop.name}`} className="btn btn-glass h-10 shrink-0 gap-1.5 pl-3 pr-4 font-serif text-lg font-semibold uppercase !tracking-[0.14em]">
+            <Link href="/" aria-label={`Leave the virtual shop, back to ${shop.name}`} className="btn btn-glass h-10 shrink-0 gap-1.5 pl-3 pr-3.5 font-serif text-base font-semibold uppercase !tracking-[0.08em] sm:pr-4 sm:text-lg sm:!tracking-[0.14em]">
               <ArrowLeft className="h-4 w-4" /> <span className="hidden min-[360px]:inline">{shop.name}</span>
             </Link>
             <button
@@ -278,7 +398,7 @@ export function VirtualShop({ racks, shop }: { racks: VRRack[]; shop: Shop }) {
               <ChevronDown className="h-3.5 w-3.5 shrink-0" />
             </button>
             <div className="btn btn-glass h-10 w-10 shrink-0 pl-1">
-              <BagLink />
+              <BagLink compact />
             </div>
           </div>
           {/* Where you are in the walk */}
@@ -388,9 +508,9 @@ export function VirtualShop({ racks, shop }: { racks: VRRack[]; shop: Shop }) {
         <div className={cn('absolute inset-x-3 bottom-4 flex gap-2 transition-opacity duration-300 sm:inset-x-auto sm:left-1/2 sm:w-[460px] sm:-translate-x-1/2', station === K - 1 && atStop ? 'opacity-100' : 'pointer-events-none opacity-0')}>
           <a
             href={`https://wa.me/${waNumber}?text=${encodeURIComponent('Namaste! I just walked through your virtual shop.')}`}
-            className="btn btn-whatsapp flex h-12 flex-1 items-center justify-center gap-2 text-sm"
+            className="btn btn-whatsapp flex h-12 flex-1 items-center justify-center gap-1.5 whitespace-nowrap px-2 text-[13px] sm:text-sm"
           >
-            <WhatsAppIcon className="h-5 w-5" /> Ask the shop
+            <WhatsAppIcon className="h-5 w-5 shrink-0" /> Ask the shop
           </a>
           {inBag > 0 ? (
             <Link href="/bag" className="btn btn-dark flex h-12 flex-1 items-center justify-center text-sm">

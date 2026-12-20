@@ -14,6 +14,7 @@ const NAV = [
   { href: '/admin/stock', label: 'Stock' },
   { href: '/admin/analytics', label: 'Sales report' },
   { href: '/admin/homepage', label: 'Home page' },
+  { href: '/admin/popup', label: 'Pop-up' },
   { href: '/admin/zones', label: 'Delivery areas' },
   { href: '/admin/categories', label: 'Categories' },
   { href: '/admin/settings', label: 'Settings' },

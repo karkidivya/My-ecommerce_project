@@ -68,17 +68,19 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       <div className="lg:grid lg:grid-cols-[1.15fr_1fr] lg:gap-12">
-        {/* Gallery: swipe on phones (CSS scroll-snap, no JS), stacked on desktop */}
-        <div className="no-scrollbar flex snap-x snap-mandatory gap-1 overflow-x-auto lg:grid lg:grid-cols-2 lg:gap-2 lg:overflow-visible">
+        {/* Gallery: swipe on phones (CSS scroll-snap, no JS), stacked on desktop.
+            On phones the photo is a framed picture, not the whole screen, so
+            the name, price and Add to bag show up without much scrolling. */}
+        <div className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 pt-3 lg:grid lg:grid-cols-2 lg:gap-2 lg:overflow-visible lg:px-0 lg:pt-0">
           {(p.images.length ? p.images : [null]).map((img, i) => (
             <div
               key={img ?? i}
-              className={`aspect-[3/4] shrink-0 snap-start bg-secondary ${p.images.length > 1 ? 'w-[86%]' : 'w-full'} lg:w-auto ${i === 0 ? 'lg:col-span-2' : ''}`}
+              className={`aspect-[3/4] shrink-0 snap-start overflow-hidden rounded-2xl bg-secondary lg:rounded-none ${p.images.length > 1 ? 'w-[72%] sm:w-[46%]' : 'mx-auto w-[80%] sm:w-[60%]'} lg:mx-0 lg:w-auto ${i === 0 ? 'lg:col-span-2' : ''}`}
             >
               <ProductImage
                 src={img}
                 alt={`${p.name}${i ? ` — photo ${i + 1}` : ''}`}
-                sizes="(min-width: 1024px) 50vw, 86vw"
+                sizes="(min-width: 1024px) 50vw, (min-width: 640px) 60vw, 80vw"
                 widths={[480, 720, 960]}
                 priority={i === 0}
               />

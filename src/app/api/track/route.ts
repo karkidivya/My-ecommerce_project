@@ -3,7 +3,7 @@ import { db } from '@/lib/db';
 import { events } from '@/lib/db/schema';
 
 const Body = z.object({
-  type: z.enum(['whatsapp_click', 'viber_click']),
+  type: z.enum(['whatsapp_click', 'viber_click', 'popup_view', 'popup_click']),
   productId: z.string().uuid().nullable().optional(),
   source: z.string().max(20).nullable().optional(),
 });

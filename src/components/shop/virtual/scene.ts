@@ -27,6 +27,7 @@ const RACK_TURN = 35; // angled towards the aisle
 const VIEW = 700; // camera distance from a rack when stopped at it
 const END_VIEW = 1000;
 const RAIL_W = 880;
+const COMPACT_RAIL_W = 580; // phones: a narrower rack, so the clothes can be shown larger
 const RAIL_Y = 209;
 const ITEM_W = 200; // 4:5, the shape of the product photos
 const ITEM_H = 250;
@@ -36,6 +37,8 @@ const HOOK_Z = HOOK_R * Math.cos(Math.PI / 6); // the neck rises in front of the
 const BAR_Y = -34; // wooden bar with clips; the garment's top edge
 const GARMENT_Y = BAR_Y - ITEM_H / 2; // centre of the garment
 const SWIPE_PX = 150; // finger travel per hanger
+/** A gesture picks its direction after this much travel: sideways moves the rail, up/down walks. */
+export const AXIS_LOCK_PX = 10;
 
 const FG = '#1c1917';
 const CREAM = '#fbf7ef';
@@ -69,6 +72,8 @@ export interface Station {
   z: number;
   yaw: number; // degrees, + turns right
   rack?: number;
+  /** Phones: camera distance ÷ width that must fit across the screen here. Smaller = zoomed out. */
+  fit: number;
 }
 
 export function layoutShop(racks: VRRack[]) {
@@ -80,7 +85,7 @@ export function layoutShop(racks: VRRack[]) {
   const backZ = -racks.length * SEG - 1500;
   const frontZ = 1600;
   const stations: Station[] = [
-    { key: 'entry', title: 'Welcome', x: 0, z: 900, yaw: 0 },
+    { key: 'entry', title: 'Welcome', x: 0, z: 900, yaw: 0, fit: 1.15 },
     ...placed.map((p, i) => ({
       key: p.rack.key,
       title: p.rack.title,
@@ -88,8 +93,10 @@ export function layoutShop(racks: VRRack[]) {
       z: p.z + Math.cos(rad(p.phi)) * VIEW,
       yaw: -p.phi,
       rack: i,
+      fit: VIEW / 640, // phones: ~6.4 m, the (narrower) rack and its clothes fill the screen
     })),
-    { key: 'counter', title: 'Counter', x: 0, z: backZ + END_VIEW, yaw: 0 },
+    // the shop sign and the counter (~10.5 m); the mirrors sit just outside on a phone
+    { key: 'counter', title: 'Counter', x: 0, z: backZ + END_VIEW, yaw: 0, fit: END_VIEW / 1050 },
   ];
   return { placed, stations, backZ, frontZ };
 }
@@ -101,7 +108,12 @@ function poseAt(st: Station[], s: number) {
   const e = g * g * (3 - 2 * g);
   const a = st[i];
   const b = st[i + 1];
-  return { x: a.x + (b.x - a.x) * e, z: a.z + (b.z - a.z) * e, yaw: a.yaw + (b.yaw - a.yaw) * e };
+  return {
+    x: a.x + (b.x - a.x) * e,
+    z: a.z + (b.z - a.z) * e,
+    yaw: a.yaw + (b.yaw - a.yaw) * e,
+    fit: a.fit + (b.fit - a.fit) * e,
+  };
 }
 
 /**
@@ -109,20 +121,21 @@ function poseAt(st: Station[], s: number) {
  * stays on the rail: the front piece faces you, the rest turn on their hooks
  * and bunch up towards the ends, like clothes pushed along a real rail.
  */
-function hangerPose(d: number) {
+function hangerPose(d: number, compact: boolean) {
   const ad = Math.abs(d);
   const sgn = Math.sign(d);
   const near = Math.min(ad, 1);
   const far = Math.min(Math.max(ad - 1, 0), 3);
-  const x = sgn * (near * 190 + Math.max(ad - 1, 0) * 58);
+  // Phones: a shorter rail with the pieces a little closer together.
+  const x = sgn * (near * (compact ? 160 : 190) + Math.max(ad - 1, 0) * (compact ? 46 : 58));
   return {
     x,
     rotY: rad(-sgn * near * 64),
     // Focus: the middle piece is full brightness and a little larger; each
     // step to the side is dimmer and smaller. Changes smoothly mid-swipe.
-    scale: 1.1 - 0.18 * near - 0.04 * far,
+    scale: (compact ? 1.16 : 1.1) - 0.18 * near - 0.04 * far,
     light: 1 - 0.5 * near - 0.09 * far,
-    visible: Math.abs(x) < RAIL_W / 2 - 30,
+    visible: Math.abs(x) < (compact ? COMPACT_RAIL_W : RAIL_W) / 2 - 30,
   };
 }
 
@@ -158,6 +171,9 @@ interface Options {
 /** Throws if the device has no WebGL. */
 export function createShopScene(host: HTMLElement, o: Options): ShopScene {
   const { placed, stations, backZ, frontZ } = layoutShop(o.racks);
+  // Phones get a narrower rack (see hangerPose); decided once, when the scene is built.
+  const compact = host.clientWidth > 0 && host.clientWidth < 640;
+  const railW = compact ? COMPACT_RAIL_W : RAIL_W;
   const length = frontZ - backZ;
   const midZ = (frontZ + backZ) / 2;
 
@@ -399,7 +415,7 @@ export function createShopScene(host: HTMLElement, o: Options): ShopScene {
 
   // ── Racks ──
   const brass = own(new THREE.MeshStandardMaterial({ color: '#c9a35a', metalness: 0.35, roughness: 0.45 }));
-  const railGeo = own(new THREE.CylinderGeometry(6, 6, RAIL_W, 16));
+  const railGeo = own(new THREE.CylinderGeometry(6, 6, railW, 16));
   const postH = RAIL_Y - FLOOR_Y;
   const postGeo = own(new THREE.CylinderGeometry(6, 6, postH, 12));
   const footGeo = own(new THREE.BoxGeometry(120, 10, 40));
@@ -483,9 +499,9 @@ export function createShopScene(host: HTMLElement, o: Options): ShopScene {
   // Each rack stands in front of a dark display screen with a spotlight
   // painted where the clothes hang, plus a pool of light on the floor and a
   // lamp overhead.
-  const poolGeo = planeGeo(RAIL_W + 320, 760);
+  const poolGeo = planeGeo(railW + 320, 760);
   const poolMat = glow(0.18);
-  const SCREEN_W = RAIL_W + 80;
+  const SCREEN_W = railW + 80;
   const SCREEN_TOP = 380;
   const SCREEN_H = SCREEN_TOP - FLOOR_Y;
   const screenTex = canvasTexture(512, Math.round((512 * SCREEN_H) / SCREEN_W), (c) => {
@@ -539,8 +555,8 @@ export function createShopScene(host: HTMLElement, o: Options): ShopScene {
     rail.rotation.z = Math.PI / 2;
     rack.add(rail);
     for (const s of [-1, 1]) {
-      rack.add(mesh(postGeo, brass, (s * RAIL_W) / 2, FLOOR_Y + postH / 2, 0));
-      rack.add(mesh(footGeo, footMat, (s * RAIL_W) / 2, FLOOR_Y + 5, 0));
+      rack.add(mesh(postGeo, brass, (s * railW) / 2, FLOOR_Y + postH / 2, 0));
+      rack.add(mesh(footGeo, footMat, (s * railW) / 2, FLOOR_Y + 5, 0));
     }
 
     const groups = p.rack.items.map((it, j) => {
@@ -619,7 +635,7 @@ export function createShopScene(host: HTMLElement, o: Options): ShopScene {
     if (!o.reduced) rail.swingV += (rail.offset - rail.last) * 0.9;
     rail.last = rail.offset;
     rail.groups.forEach((g, j) => {
-      const h = hangerPose(j - rail.offset);
+      const h = hangerPose(j - rail.offset, compact);
       g.position.set(h.x, RAIL_Y, 0);
       g.rotation.y = h.rotY;
       g.scale.setScalar(h.scale);
@@ -678,9 +694,23 @@ export function createShopScene(host: HTMLElement, o: Options): ShopScene {
 
   // ── Camera ──
   let pose = poseAt(stations, 0);
+  let size = { w: 0, h: 0 };
+  // Zoom: a laptop keeps one comfortable view; narrower screens zoom out per
+  // stop (pose.fit) so the racks and the whole counter wall still fit.
+  const updateLens = () => {
+    const { w, h } = size;
+    if (!w || !h) return;
+    const p = Math.min(VIEW * clamp(w / 560, 0.55, 1), w * pose.fit);
+    const fov = (2 * Math.atan(h / 2 / p) * 180) / Math.PI;
+    if (Math.abs(fov - camera.fov) < 0.01 && camera.aspect === w / h) return;
+    camera.fov = fov;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
   const applyCamera = () => {
     camera.position.set(pose.x, 0, pose.z);
     camera.rotation.set(0, -rad(pose.yaw), 0);
+    updateLens();
     invalidate();
   };
   const resize = () => {
@@ -688,12 +718,8 @@ export function createShopScene(host: HTMLElement, o: Options): ShopScene {
     const h = host.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    // At a rack, the screen should show at least ~560cm of rail: the front
-    // piece and its neighbours. A laptop shows more; a phone zooms out.
-    const p = VIEW * clamp(w / 560, 0.55, 1);
-    camera.fov = (2 * Math.atan(h / 2 / p) * 180) / Math.PI;
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    size = { w, h };
+    updateLens();
     invalidate();
   };
   const ro = new ResizeObserver(resize);
@@ -711,37 +737,67 @@ export function createShopScene(host: HTMLElement, o: Options): ShopScene {
     return hit ? (hit.object.userData as { r: number; j: number }) : null;
   };
 
-  let drag: { r: number; x: number; o0: number; t: number; v: number; moved: number } | null = null;
+  let drag: {
+    id: number;
+    r: number;
+    x: number;
+    y: number;
+    o0: number;
+    t: number;
+    v: number;
+    moved: number;
+    locked: boolean; // sideways movement confirmed: the rail follows the finger
+  } | null = null;
   const onDown = (e: PointerEvent) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !e.isPrimary) return;
     const r = o.stoppedRack() ?? hitGarment(e)?.r ?? null;
     if (r == null || !rails[r]) return;
     cancelAnimationFrame(rails[r].anim);
-    drag = { r, x: e.clientX, o0: rails[r].offset, t: performance.now(), v: 0, moved: 0 };
+    drag = { id: e.pointerId, r, x: e.clientX, y: e.clientY, o0: rails[r].offset, t: performance.now(), v: 0, moved: 0, locked: false };
   };
   const onMove = (e: PointerEvent) => {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.id) return;
     const rail = rails[drag.r];
     const dx = e.clientX - drag.x;
-    drag.moved = Math.max(drag.moved, Math.abs(dx));
+    const dy = e.clientY - drag.y;
+    drag.moved = Math.max(drag.moved, Math.abs(dx), Math.abs(dy));
+    if (!drag.locked) {
+      if (drag.moved < AXIS_LOCK_PX) return;
+      if (Math.abs(dy) > Math.abs(dx)) {
+        // An up/down swipe: that walks (virtual-shop.tsx), so let go of the rail.
+        drag = null;
+        return;
+      }
+      drag.locked = true;
+    }
     const next = clamp(drag.o0 - dx / SWIPE_PX, -0.4, rail.groups.length - 0.6);
     const now = performance.now();
     drag.v = (next - rail.offset) / Math.max(1, now - drag.t);
     drag.t = now;
     rail.offset = next;
     layoutRail(drag.r);
-    if (drag.moved > 8) o.onSwipe();
+    o.onSwipe();
   };
   const onUp = (e: PointerEvent) => {
-    if (!drag) return;
+    if (!drag || e.pointerId !== drag.id) return;
     const d = drag;
     drag = null;
     const rail = rails[d.r];
-    if (e.type === 'pointerup' && d.moved < 8) {
+    if (e.type === 'pointerup' && d.moved < AXIS_LOCK_PX) {
       const hit = hitGarment(e);
       if (hit && hit.r === d.r) {
-        if (hit.j === Math.round(rail.offset)) o.onOpen(hit.r, hit.j);
-        else glide(hit.r, hit.j);
+        if (hit.j === Math.round(rail.offset)) {
+          // On a phone the tap's own click arrives after this, on whatever is
+          // now under the finger: the sheet's backdrop, which would close it
+          // again. Swallow that one click.
+          const swallow = (ev: MouseEvent) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+          };
+          window.addEventListener('click', swallow, { capture: true, once: true });
+          window.setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 600);
+          o.onOpen(hit.r, hit.j);
+        } else glide(hit.r, hit.j);
         return;
       }
     }

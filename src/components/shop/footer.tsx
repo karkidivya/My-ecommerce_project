@@ -16,7 +16,7 @@ export function Footer({ s }: { s: ShopSettings }) {
     <footer className="mt-16 bg-foreground text-background">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 sm:grid-cols-3 sm:px-6">
         <div>
-          <LogoFull name={s.shopName} lazy />
+          <LogoFull name={s.shopName} lazy className="w-44 rounded-xl sm:w-60 sm:rounded-2xl" />
           <p className="mt-4 text-sm leading-relaxed text-background/70">{s.tagline}</p>
         </div>
 

@@ -25,7 +25,7 @@ It uses the same stack as the sibling project `../nepal-shop`:
 ## Rules to keep
 
 - **Money is stored in paisa** (NPR × 100). Use `formatPrice`, `toPaisa` and `fromPaisa` from `src/lib/utils.ts`.
-- **Keep JavaScript minimal.** Pages are server components, and only `product-buy`, the bag, checkout and the admin editors are client components. Use plain `<img>` with the `cld()`/`cldSrcSet()` helpers in `src/lib/image.ts`, not next/image (`images.unoptimized` is set).
+- **Keep JavaScript minimal.** Pages are server components, and only `product-buy`, the bag, checkout, the hero photo carousel (`hero-carousel.tsx`, swipe + auto-advance), the welcome pop-up (`site-popup.tsx` + `popup-card.tsx`) and the admin editors are client components. Use plain `<img>` with the `cld()`/`cldSrcSet()` helpers in `src/lib/image.ts`, not next/image (`images.unoptimized` is set).
 - Client components must not import anything that pulls in the database. Order labels live in `src/lib/order-labels.ts` for this reason.
 - Stock changes are **conditional SQL updates**, such as `WHERE stock >= qty` and `GREATEST(stock + delta, 0)`.
   - Order status changes follow the `ALLOWED_FROM` map in `src/lib/orders.ts`, so a double tap can't restock twice.
@@ -71,6 +71,7 @@ npx tsc --noEmit && npx eslint . && npx next build
 - Local `.env` still points at the local Postgres; the Neon URL lives only in the Cloudflare secret `DATABASE_URL`.
 - **Deploy only with `npm run cf:deploy`** (`scripts/cf-deploy.sh`): it builds the last commit in a clean worktree, because OpenNext bundles `.env` into the worker.
 - Brand logo (owner's artwork, 2026-12-20): `public/brand/mark-*.webp` (round emblem, transparent) and `logo-*.webp` (full logo on cream, 3:2), used through `LogoMark`/`Logo`/`LogoFull` in `src/components/shop/logo.tsx`. `src/app/icon.png`, `apple-icon.png` and `opengraph-image.jpg` (the share picture for links) come from the same files. Logo brown is Tailwind `brand` (#532914).
+- Welcome pop-up: `/admin/popup` edits `settings.data.popup` (always read through `normalizePopup()` in `src/lib/popup.ts`, which also holds the 6 templates). Saving bumps `popup.version`, so "once per visitor" pop-ups show again after an edit. `/?popup=show` forces it open; views/taps are `popup_view`/`popup_click` events.
 - Admin extras: `/admin/customers` (customers grouped by phone from orders, no own table; VIP = 3+ delivered or Rs 10,000+ kept), sales dashboard on `/admin`, `/admin/homepage` (section order/visibility and all home-page text, stored in `settings.data`).
 
 ## Original brief: demo catalog with pictures

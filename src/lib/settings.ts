@@ -2,6 +2,7 @@ import { cache } from 'react';
 import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db';
 import { settings as settingsTable } from '@/lib/db/schema';
+import { DEFAULT_POPUP, type PopupConfig } from '@/lib/popup';
 
 export interface ShopSettings {
   shopName: string;
@@ -50,6 +51,9 @@ export interface ShopSettings {
   howSteps: string; // one per line: "Title | description | नेपाली"
   visitEyebrow: string;
   visitTitle: string;
+
+  /** Welcome pop-up (edited in /admin/popup). Read it through normalizePopup(). */
+  popup: PopupConfig;
 }
 
 export const HOME_SECTIONS = [
@@ -134,6 +138,8 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   ].join('\n'),
   visitEyebrow: 'Find us',
   visitTitle: 'Visit the shop',
+
+  popup: DEFAULT_POPUP,
 };
 
 /** "a | b | c" lines → string arrays (empty lines dropped). */

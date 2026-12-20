@@ -6,7 +6,7 @@ import { settings as settingsTable } from '@/lib/db/schema';
  * Merges `patch` into the stored settings, so a page that edits only some
  * keys (Settings, Home page) never wipes the others.
  */
-export async function saveSettingsPatch(patch: Record<string, string | number>) {
+export async function saveSettingsPatch(patch: Record<string, unknown>) {
   const [row] = await db.select().from(settingsTable).where(eq(settingsTable.id, 1));
   const data = { ...((row?.data ?? {}) as Record<string, unknown>), ...patch };
   await db
