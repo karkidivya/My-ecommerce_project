@@ -28,6 +28,46 @@ export interface ShopSettings {
   tryAtHomeMaxItems: number; // 0 = no limit
   freeDeliveryAbove: number; // rupees, 0 = never free
   heroImage: string;
+
+  // ── Home page (edited in /admin/homepage) ──
+  /** Visible sections in display order, comma separated. See HOME_SECTIONS. */
+  homeSections: string;
+  heroEyebrow: string;
+  heroTitle: string;
+  heroTitleItalic: string;
+  heroPrimaryCta: string;
+  heroSecondaryCta: string;
+  trustItems: string; // one per line: "English | नेपाली"
+  virtualTitle: string;
+  virtualText: string;
+  virtualTextNe: string;
+  newEyebrow: string;
+  newTitle: string;
+  newTitleNe: string;
+  categoriesEyebrow: string;
+  categoriesTitle: string;
+  howEyebrow: string;
+  howTitle: string;
+  howSteps: string; // one per line: "Title | description | नेपाली"
+  visitEyebrow: string;
+  visitTitle: string;
+}
+
+export const HOME_SECTIONS = [
+  { key: 'hero', label: 'Hero (top banner)' },
+  { key: 'trust', label: 'Promise strip' },
+  { key: 'virtual', label: 'Virtual shop banner' },
+  { key: 'new', label: 'New arrivals' },
+  { key: 'categories', label: 'Shop by category' },
+  { key: 'how', label: 'How ordering works' },
+  { key: 'visit', label: 'Visit / contact' },
+] as const;
+
+export type HomeSectionKey = (typeof HOME_SECTIONS)[number]['key'];
+
+export function homeSectionOrder(value: string): HomeSectionKey[] {
+  const valid = new Set<string>(HOME_SECTIONS.map((x) => x.key));
+  return [...new Set(value.split(',').map((x) => x.trim()))].filter((x): x is HomeSectionKey => valid.has(x));
 }
 
 export const DEFAULT_SETTINGS: ShopSettings = {
@@ -35,8 +75,8 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   tagline: 'Thoughtfully chosen clothing, delivered the same day in Gaighat.',
   taglineNe: 'गाईघाटमा सोही दिन डेलिभरी',
   announcement: 'Same-day delivery in Gaighat · Try at home, pay only for what you keep',
-  phone: '9800000000',
-  whatsapp: '9779800000000',
+  phone: '9863867235',
+  whatsapp: '9779863867235',
   viber: '9779800000000',
   address: 'Main Road, Gaighat, Udayapur',
   addressNe: 'मूल सडक, गाईघाट, उदयपुर',
@@ -66,7 +106,46 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   tryAtHomeMaxItems: 3,
   freeDeliveryAbove: 0,
   heroImage: '',
+
+  homeSections: HOME_SECTIONS.map((x) => x.key).join(','),
+  heroEyebrow: 'Gaighat · Udayapur',
+  heroTitle: 'Dressed well,',
+  heroTitleItalic: 'delivered today.',
+  heroPrimaryCta: 'Shop New In',
+  heroSecondaryCta: 'Ask on WhatsApp',
+  trustItems: [
+    'Same-day delivery | सोही दिन डेलिभरी',
+    'Try at home | घरमै लगाएर हेर्नुहोस्',
+    'Easy exchange | सजिलो साटफेर',
+    'Pay on delivery | डेलिभरीमा भुक्तानी',
+  ].join('\n'),
+  virtualTitle: 'Step inside the shop',
+  virtualText: 'Look around our racks from your phone',
+  virtualTextNe: 'पसल घुम्नुहोस्',
+  newEyebrow: 'Just landed',
+  newTitle: 'New Arrivals',
+  newTitleNe: 'नयाँ आगमन',
+  categoriesEyebrow: 'Browse',
+  categoriesTitle: 'Shop by category',
+  howEyebrow: 'Simple & personal',
+  howTitle: 'How ordering works',
+  howSteps: [
+    'Choose | Pick your size and colour, then order here or on WhatsApp / Viber. | मन परेको लुगा छान्नुहोस्',
+    'We deliver today | The owner brings it to your door — same day in Gaighat. | आजै घरमा डेलिभरी',
+    'Try, then pay | Try it on at home. Pay cash or eSewa / Khalti QR for what you keep. | लगाएर हेर्नुहोस्, अनि तिर्नुहोस्',
+  ].join('\n'),
+  visitEyebrow: 'Find us',
+  visitTitle: 'Visit the shop',
 };
+
+/** "a | b | c" lines → string arrays (empty lines dropped). */
+export function splitLines(text: string): string[][] {
+  return text
+    .split('\n')
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => l.split('|').map((p) => p.trim()));
+}
 
 /** Shop settings, merged over defaults. Cached per request. */
 export const getSettings = cache(async (): Promise<ShopSettings> => {

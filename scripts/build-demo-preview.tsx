@@ -18,7 +18,7 @@ import {
   ArrowRight, Check, ChevronDown, Clock, MapPin, Phone, RefreshCw, Ruler, Shirt, ShoppingBag, Truck, Wallet,
 } from 'lucide-react';
 import twConfig from '../tailwind.config';
-import { DEMO_PRODUCTS, pexels, type DemoProduct } from '../src/lib/demo-catalog';
+import { DEMO_PRODUCTS, photoSource, photoUrl, type DemoProduct, type PhotoId } from '../src/lib/demo-catalog';
 import { DEFAULT_SETTINGS as s, policyLines } from '../src/lib/settings';
 import { formatPrice } from '../src/lib/utils';
 import { WhatsAppIcon, ViberIcon } from '../src/components/shop/chat-icons';
@@ -55,8 +55,11 @@ const all = [...DEMO_PRODUCTS].sort(soldOutLast);
 
 // ─── Photos: fetched once, embedded as WebP data URIs ───────────────────────
 
-async function photo(id: number): Promise<string> {
-  const url = `${pexels(id)}?auto=compress&cs=tinysrgb&w=480&h=640&fit=crop`;
+async function photo(id: PhotoId): Promise<string> {
+  const url =
+    typeof id === 'number'
+      ? `${photoUrl(id)}?auto=compress&cs=tinysrgb&w=480&h=640&fit=crop`
+      : `${photoUrl(id)}?w=480&h=640&fit=crop&fm=webp&q=70`;
   const res = await fetch(url, { headers: { Accept: 'image/webp,image/*' } });
   if (!res.ok) throw new Error(`Photo ${id}: HTTP ${res.status}`);
   const type = res.headers.get('content-type') ?? 'image/jpeg';
@@ -76,7 +79,7 @@ function Ne({ children, className = '' }: { children: React.ReactNode; className
 }
 
 /** Image filled in by the client script from the embedded photo table. */
-function Photo({ id, alt, className = '', eager }: { id: number; alt: string; className?: string; eager?: boolean }) {
+function Photo({ id, alt, className = '', eager }: { id: PhotoId; alt: string; className?: string; eager?: boolean }) {
   return (
     <img
       src={BLANK}
@@ -264,7 +267,7 @@ function Footer() {
         © {new Date().getFullYear()} {s.shopName} · Gaighat, Udayapur, Nepal
       </p>
       <p className="px-5 pb-6 text-center text-[11px] text-background/40">
-        Demo photos from Pexels, used under the Pexels licence. They show what the shop will look like, not what it sells.
+        Demo photos from Pexels and Unsplash, used under their free licences. They show what the shop will look like, not what it sells.
       </p>
     </footer>
   );
@@ -624,7 +627,7 @@ function ProductView({ p }: { p: DemoProduct }) {
             Demo photo:{' '}
             {p.photos.map((ph, i) => (
               <a key={ph.id} href={ph.credit} target="_blank" rel="noopener" className="underline underline-offset-2">
-                Pexels{p.photos.length > 1 ? ` ${i + 1}` : ''}
+                {photoSource(ph.id)}{p.photos.length > 1 ? ` ${i + 1}` : ''}
               </a>
             )).reduce<React.ReactNode[]>((acc, el, i) => (i ? [...acc, ' · ', el] : [el]), [])}
           </p>
@@ -775,9 +778,9 @@ const RESTORE_FIELDS = `<script type="module">const h=self.claude?.hot,$=i=>docu
 
 async function main() {
   const ids = [...new Set(DEMO_PRODUCTS.flatMap((p) => p.photos.map((ph) => ph.id)))];
-  const photos: Record<number, string> = {};
+  const photos: Record<string, string> = {};
   for (const id of ids) {
-    photos[id] = await photo(id);
+    photos[String(id)] = await photo(id);
     process.stdout.write('.');
   }
   process.stdout.write('\n');

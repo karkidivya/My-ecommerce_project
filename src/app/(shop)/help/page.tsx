@@ -63,10 +63,10 @@ export default async function HelpPage() {
       </Section>
 
       <div className="mt-10 grid gap-2 sm:grid-cols-2">
-        <a href={telLink(s.phone)} className="flex h-12 items-center justify-center gap-2 bg-foreground text-sm font-medium text-background">
+        <a href={telLink(s.phone)} className="btn btn-dark flex h-12 items-center justify-center gap-2 text-sm">
           <Phone className="h-4 w-4" /> Call {s.phone}
         </a>
-        <a href={whatsappLink(s.whatsapp, 'Hi! I have a question.')} className="flex h-12 items-center justify-center gap-2 bg-whatsapp text-sm font-medium text-white">
+        <a href={whatsappLink(s.whatsapp, 'Hi! I have a question.')} className="btn btn-whatsapp flex h-12 items-center justify-center gap-2 text-sm">
           <WhatsAppIcon className="h-5 w-5" /> WhatsApp us
         </a>
       </div>

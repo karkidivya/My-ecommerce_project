@@ -18,7 +18,7 @@
     "demo:preview": "tsx scripts/build-demo-preview.tsx",
     "cf:build": "opennextjs-cloudflare build",
     "cf:preview": "opennextjs-cloudflare build && wrangler dev",
-    "cf:deploy": "opennextjs-cloudflare build && wrangler deploy"
+    "cf:deploy": "bash scripts/cf-deploy.sh"
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",

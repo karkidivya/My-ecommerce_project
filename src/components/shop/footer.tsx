@@ -3,6 +3,7 @@ import { Clock, MapPin, Phone } from 'lucide-react';
 import type { ShopSettings } from '@/lib/settings';
 import { telLink, viberLink, whatsappLink } from '@/lib/settings';
 import { WhatsAppIcon, ViberIcon } from './chat-icons';
+import { Logo } from './logo';
 
 export function Footer({ s }: { s: ShopSettings }) {
   const socials = [
@@ -15,7 +16,7 @@ export function Footer({ s }: { s: ShopSettings }) {
     <footer className="mt-16 bg-foreground text-background">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 sm:grid-cols-3 sm:px-6">
         <div>
-          <p className="font-serif text-2xl font-semibold uppercase tracking-[0.18em]">{s.shopName}</p>
+          <Logo name={s.shopName} size="lg" />
           <p className="mt-3 text-sm leading-relaxed text-background/70">{s.tagline}</p>
         </div>
 
@@ -40,10 +41,10 @@ export function Footer({ s }: { s: ShopSettings }) {
             <Clock className="h-4 w-4" /> {s.hours}
           </p>
           <div className="flex gap-2 pt-1">
-            <a href={whatsappLink(s.whatsapp)} className="inline-flex items-center gap-1.5 rounded-sm bg-background/10 px-3 py-2 text-xs">
+            <a href={whatsappLink(s.whatsapp)} className="btn h-9 bg-background/10 px-4 text-xs hover:bg-background/20">
               <WhatsAppIcon className="h-4 w-4" /> WhatsApp
             </a>
-            <a href={viberLink(s.viber)} className="inline-flex items-center gap-1.5 rounded-sm bg-background/10 px-3 py-2 text-xs">
+            <a href={viberLink(s.viber)} className="btn h-9 bg-background/10 px-4 text-xs hover:bg-background/20">
               <ViberIcon className="h-4 w-4" /> Viber
             </a>
           </div>
@@ -67,9 +68,12 @@ export function Footer({ s }: { s: ShopSettings }) {
           )}
         </div>
       </div>
-      <p className="border-t border-background/10 px-5 py-4 text-center text-[11px] text-background/50">
-        © {new Date().getFullYear()} {s.shopName} · Gaighat, Udayapur, Nepal
-      </p>
+      <div className="flex flex-col items-center justify-between gap-1.5 border-t border-background/10 px-5 py-4 text-center text-[11px] text-background/50 sm:flex-row sm:px-8">
+        <p>© {new Date().getFullYear()} {s.shopName} · Gaighat, Udayapur, Nepal</p>
+        <p>
+          Created by <span className="font-medium text-background/80">Serin Charm Tech</span> · 2026
+        </p>
+      </div>
     </footer>
   );
 }

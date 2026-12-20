@@ -79,6 +79,10 @@ npm run cf:deploy
 ```
 Set `NEXT_PUBLIC_APP_URL` and the Cloudinary values in `wrangler.jsonc → vars`. `NEXT_PUBLIC_*` values are baked in at build time.
 
+`npm run cf:deploy` (`scripts/cf-deploy.sh`) deploys **the last commit**, built in a clean copy of the repo. Don't run `opennextjs-cloudflare build && wrangler deploy` straight from your working folder: OpenNext copies `.env` into the uploaded worker, which would ship your local passwords. The script refuses to deploy if any secret ends up in the build.
+
+Live site: https://serin-charm.sagar-studio.workers.dev (database: Neon, Singapore).
+
 ## Tracking where orders come from
 Links shared from Facebook, Instagram and TikTok are usually detected automatically. To be certain, add a tag to links you post:
 

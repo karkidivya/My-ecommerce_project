@@ -57,13 +57,20 @@ npx tsc --noEmit && npx eslint . && npx next build
 
 ## Demo catalog (built 2026-12-17)
 
-- Data is in `src/lib/demo-catalog.ts`: 13 products with Pexels photos, sizes, colours, stock and size charts in cm.
-- `npm run db:seed:demo` adds them and `npm run db:demo:remove` deletes them. The seed script is `src/lib/db/seed-demo.ts`, and it has not been run against a real database yet.
+- Data is in `src/lib/demo-catalog.ts`: 33 products with Pexels/Unsplash photos, sizes, colours, stock and size charts in cm.
+- `npm run db:seed:demo` adds them and `npm run db:demo:remove` deletes them. The seed script is `src/lib/db/seed-demo.ts`; it also deletes the three old photo-less starter products.
 - While any `demo-` products exist, the admin dashboard shows a red warning.
 - `npm run demo:preview` builds `preview/pahiran-demo.html` (gitignored) with the photos embedded.
 - The preview is also a private claude.ai artifact: https://claude.ai/artifact/Q45ePDBDj5WWUkZDZcZjCZ
-- `cld()` now also resizes `images.pexels.com` URLs.
+- `cld()` now also resizes `images.pexels.com` and `images.unsplash.com` URLs.
 - The dev server runs on port 3008.
+
+## Live site (2026-12-20)
+
+- https://serin-charm.sagar-studio.workers.dev — Cloudflare Worker `serin-charm`, Neon project `crimson-resonance-04980843` (Singapore).
+- Local `.env` still points at the local Postgres; the Neon URL lives only in the Cloudflare secret `DATABASE_URL`.
+- **Deploy only with `npm run cf:deploy`** (`scripts/cf-deploy.sh`): it builds the last commit in a clean worktree, because OpenNext bundles `.env` into the worker.
+- Admin extras: `/admin/customers` (customers grouped by phone from orders, no own table; VIP = 3+ delivered or Rs 10,000+ kept), sales dashboard on `/admin`, `/admin/homepage` (section order/visibility and all home-page text, stored in `settings.data`).
 
 ## Original brief: demo catalog with pictures
 

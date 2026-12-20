@@ -100,7 +100,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-4">
-      <PageTitle>Analytics</PageTitle>
+      <PageTitle>Sales report</PageTitle>
 
       <div className="flex gap-1">
         {RANGES.map((r) => (

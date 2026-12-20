@@ -4,6 +4,7 @@ import type { ShopSettings } from '@/lib/settings';
 import { telLink } from '@/lib/settings';
 import type { Category } from '@/lib/db/schema';
 import { BagLink } from './bag-link';
+import { Logo } from './logo';
 
 export function Header({ s, categories }: { s: ShopSettings; categories: Category[] }) {
   return (
@@ -26,9 +27,9 @@ export function Header({ s, categories }: { s: ShopSettings; categories: Categor
         </a>
       </div>
 
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="font-serif text-[26px] font-semibold uppercase leading-none tracking-[0.18em]">
-          {s.shopName}
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+        <Link href="/" aria-label={`${s.shopName} home`}>
+          <Logo name={s.shopName} />
         </Link>
         <BagLink />
       </div>

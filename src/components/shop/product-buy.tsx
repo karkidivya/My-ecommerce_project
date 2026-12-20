@@ -137,7 +137,7 @@ export function ProductBuy({ product, variants, whatsapp, viber, url, hasSizeCha
         <a
           href={waHref}
           onClick={() => track('whatsapp_click', product.id)}
-          className="flex h-12 items-center justify-center gap-2 bg-whatsapp text-sm font-medium text-white"
+          className="btn btn-whatsapp flex h-12 items-center justify-center gap-2 text-sm"
         >
           <WhatsAppIcon className="h-5 w-5" /> Ask on WhatsApp
         </a>
@@ -239,7 +239,7 @@ export function ProductBuy({ product, variants, whatsapp, viber, url, hasSizeCha
         {added ? (
           <Link
             href="/bag"
-            className="flex h-12 items-center justify-center gap-2 bg-foreground text-sm font-medium tracking-wide text-background"
+            className="btn btn-dark flex h-12 items-center justify-center gap-2 text-sm"
           >
             <Check className="h-4 w-4" /> Added — View bag &amp; checkout
           </Link>
@@ -247,7 +247,7 @@ export function ProductBuy({ product, variants, whatsapp, viber, url, hasSizeCha
           <button
             type="button"
             onClick={addToBag}
-            className="flex h-12 w-full items-center justify-center bg-foreground text-sm font-medium tracking-wide text-background"
+            className="btn btn-dark flex h-12 w-full items-center justify-center text-sm"
           >
             Add to bag <span lang="ne" className="ml-2 text-xs opacity-70">कार्टमा राख्नुहोस्</span>
           </button>
@@ -256,14 +256,14 @@ export function ProductBuy({ product, variants, whatsapp, viber, url, hasSizeCha
           <a
             href={waHref}
             onClick={() => track('whatsapp_click', product.id)}
-            className="flex h-12 items-center justify-center gap-2 bg-whatsapp text-sm font-medium text-white"
+            className="btn btn-whatsapp flex h-12 items-center justify-center gap-2 text-sm"
           >
             <WhatsAppIcon className="h-5 w-5" /> WhatsApp
           </a>
           <a
             href={viberHref}
             onClick={onViber}
-            className="flex h-12 items-center justify-center gap-2 bg-viber text-sm font-medium text-white"
+            className="btn btn-viber flex h-12 items-center justify-center gap-2 text-sm"
           >
             <ViberIcon className="h-5 w-5" /> Viber
           </a>
@@ -287,13 +287,13 @@ export function ProductBuy({ product, variants, whatsapp, viber, url, hasSizeCha
           href={waHref}
           onClick={() => track('whatsapp_click', product.id)}
           tabIndex={showSticky ? 0 : -1}
-          className="grid h-12 w-12 shrink-0 place-items-center bg-whatsapp text-white"
+          className="btn btn-whatsapp grid h-12 w-12 shrink-0 place-items-center"
           aria-label="Order on WhatsApp"
         >
           <WhatsAppIcon className="h-5 w-5" />
         </a>
         {added ? (
-          <Link href="/bag" tabIndex={showSticky ? 0 : -1} className="flex h-12 flex-1 items-center justify-center bg-foreground text-sm font-medium text-background">
+          <Link href="/bag" tabIndex={showSticky ? 0 : -1} className="btn btn-dark flex h-12 flex-1 items-center justify-center text-sm">
             View bag
           </Link>
         ) : (
@@ -301,7 +301,7 @@ export function ProductBuy({ product, variants, whatsapp, viber, url, hasSizeCha
             type="button"
             onClick={addToBag}
             tabIndex={showSticky ? 0 : -1}
-            className="flex h-12 flex-1 items-center justify-center gap-2 bg-foreground text-sm font-medium text-background"
+            className="btn btn-dark flex h-12 flex-1 items-center justify-center gap-2 text-sm"
           >
             Add to bag · {formatPrice(product.price)}
           </button>

@@ -33,10 +33,10 @@ export function SubmitButton({
         if (confirm && !window.confirm(confirm)) e.preventDefault();
       }}
       className={cn(
-        'inline-flex h-10 items-center justify-center gap-2 px-4 text-sm font-medium disabled:opacity-60',
-        variant === 'primary' && 'bg-foreground text-background',
-        variant === 'outline' && 'border border-foreground/80 bg-card',
-        variant === 'danger' && 'border border-destructive/40 bg-card text-destructive',
+        'inline-flex h-10 items-center justify-center gap-2 px-5 text-sm font-medium disabled:opacity-60',
+        variant === 'primary' && 'btn btn-dark',
+        variant === 'outline' && 'btn btn-outline',
+        variant === 'danger' && 'btn bg-card text-destructive shadow-[inset_0_0_0_1px_hsl(var(--destructive)/0.4)] hover:bg-destructive/5',
         variant === 'ghost' && 'text-muted-foreground hover:text-foreground',
         className
       )}

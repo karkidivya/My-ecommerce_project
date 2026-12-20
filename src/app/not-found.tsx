@@ -6,7 +6,7 @@ export default function NotFound() {
       <p className="eyebrow">404</p>
       <h1 className="mt-2 text-4xl">This page has moved on</h1>
       <p className="mt-2 text-sm text-muted-foreground">The piece may have sold out or the link is old.</p>
-      <Link href="/new" className="mt-6 inline-flex h-12 items-center bg-foreground px-8 text-sm font-medium text-background">
+      <Link href="/new" className="btn btn-dark mt-6 inline-flex h-12 items-center px-8 text-sm">
         See what’s new
       </Link>
     </div>

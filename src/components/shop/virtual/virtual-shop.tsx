@@ -221,7 +221,7 @@ export function VirtualShop({ racks, shop }: { racks: VRRack[]; shop: Shop }) {
       <div className="mx-auto flex min-h-[100svh] max-w-md flex-col items-center justify-center px-6 text-center">
         <p className="font-serif text-3xl">This phone can’t show the 3D shop</p>
         <p className="mt-2 text-sm text-muted-foreground">Everything on the racks is in the shop list too.</p>
-        <Link href="/shop" className="mt-6 flex h-12 items-center bg-foreground px-6 text-sm font-medium text-background">
+        <Link href="/shop" className="btn btn-dark mt-6 flex h-12 items-center px-6 text-sm">
           Browse all clothing
         </Link>
       </div>
@@ -254,7 +254,7 @@ export function VirtualShop({ racks, shop }: { racks: VRRack[]; shop: Shop }) {
             ) : (
               <div className="px-6">
                 <p className="font-serif text-2xl">The 3D view stopped</p>
-                <button type="button" onClick={() => window.location.reload()} className="mt-4 h-11 bg-background px-5 text-sm text-foreground">
+                <button type="button" onClick={() => window.location.reload()} className="btn btn-light mt-4 h-11 px-6 text-sm">
                   Reload
                 </button>
               </div>
@@ -265,19 +265,19 @@ export function VirtualShop({ racks, shop }: { racks: VRRack[]; shop: Shop }) {
         {/* Top bar */}
         <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-black/45 to-transparent px-3 pb-8 pt-3">
           <div className="flex items-center justify-between gap-2">
-            <Link href="/" aria-label={`Leave the virtual shop, back to ${shop.name}`} className="flex h-10 shrink-0 items-center gap-1.5 bg-background/90 px-3 font-serif text-lg font-semibold uppercase tracking-[0.14em]">
+            <Link href="/" aria-label={`Leave the virtual shop, back to ${shop.name}`} className="btn btn-glass h-10 shrink-0 gap-1.5 pl-3 pr-4 font-serif text-lg font-semibold uppercase !tracking-[0.14em]">
               <ArrowLeft className="h-4 w-4" /> <span className="hidden min-[360px]:inline">{shop.name}</span>
             </Link>
             <button
               type="button"
               onClick={() => setMenu(true)}
               aria-haspopup="dialog"
-              className="flex h-10 min-w-0 items-center gap-1 bg-background/90 px-3 text-[11px] uppercase tracking-[0.14em]"
+              className="btn btn-glass h-10 min-w-0 gap-1 px-4 text-[11px] uppercase !tracking-[0.14em]"
             >
               <span className="truncate">{st?.title}</span>
               <ChevronDown className="h-3.5 w-3.5 shrink-0" />
             </button>
-            <div className="grid h-10 w-10 shrink-0 place-items-center bg-background/90 pl-2">
+            <div className="btn btn-glass h-10 w-10 shrink-0 pl-1">
               <BagLink />
             </div>
           </div>
@@ -291,7 +291,7 @@ export function VirtualShop({ racks, shop }: { racks: VRRack[]; shop: Shop }) {
 
         {/* Entrance */}
         <div className={cn('absolute inset-x-0 bottom-8 flex flex-col items-center gap-3 text-background transition-opacity duration-300', station === 0 && atStop && status === 'ready' ? 'opacity-100' : 'pointer-events-none opacity-0')}>
-          <button type="button" onClick={() => toStation(1)} className="flex h-12 items-center gap-2 bg-background px-6 text-sm font-medium text-foreground shadow-lift">
+          <button type="button" onClick={() => toStation(1)} className="btn btn-light h-12 px-7 text-sm">
             Start the walk <span lang="ne" className="text-xs opacity-60">भित्र आउनुहोस्</span>
           </button>
           <p className="flex items-center gap-1 text-xs opacity-80">
@@ -359,14 +359,14 @@ export function VirtualShop({ racks, shop }: { racks: VRRack[]; shop: Shop }) {
                   </span>
                 </p>
               </button>
-              <button type="button" onClick={() => openSheet(rackIdx, at)} className="flex h-11 shrink-0 items-center bg-foreground px-4 text-sm font-medium text-background">
+              <button type="button" onClick={() => openSheet(rackIdx, at)} className="btn btn-dark flex h-11 shrink-0 items-center px-4 text-sm">
                 Try it on
               </button>
               <a
                 href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Hi! Can you show me the ${item.name} on a video call?`)}`}
                 onClick={() => track('whatsapp_click', item.id)}
                 aria-label="Ask for a WhatsApp video call"
-                className="grid h-11 w-11 shrink-0 place-items-center bg-whatsapp text-white"
+                className="btn btn-whatsapp grid h-11 w-11 shrink-0 place-items-center"
               >
                 <WhatsAppIcon className="h-5 w-5" />
               </a>
@@ -388,20 +388,20 @@ export function VirtualShop({ racks, shop }: { racks: VRRack[]; shop: Shop }) {
         <div className={cn('absolute inset-x-3 bottom-4 flex gap-2 transition-opacity duration-300 sm:inset-x-auto sm:left-1/2 sm:w-[460px] sm:-translate-x-1/2', station === K - 1 && atStop ? 'opacity-100' : 'pointer-events-none opacity-0')}>
           <a
             href={`https://wa.me/${waNumber}?text=${encodeURIComponent('Namaste! I just walked through your virtual shop.')}`}
-            className="flex h-12 flex-1 items-center justify-center gap-2 bg-whatsapp text-sm font-medium text-white"
+            className="btn btn-whatsapp flex h-12 flex-1 items-center justify-center gap-2 text-sm"
           >
             <WhatsAppIcon className="h-5 w-5" /> Ask the shop
           </a>
           {inBag > 0 ? (
-            <Link href="/bag" className="flex h-12 flex-1 items-center justify-center bg-foreground text-sm font-medium text-background">
+            <Link href="/bag" className="btn btn-dark flex h-12 flex-1 items-center justify-center text-sm">
               Checkout · {inBag}
             </Link>
           ) : (
-            <Link href="/shop" className="flex h-12 flex-1 items-center justify-center bg-foreground text-sm font-medium text-background">
+            <Link href="/shop" className="btn btn-dark flex h-12 flex-1 items-center justify-center text-sm">
               Shop all
             </Link>
           )}
-          <button type="button" onClick={() => toStation(0)} className="h-12 flex-1 border border-background/70 bg-black/30 text-sm text-background">
+          <button type="button" onClick={() => toStation(0)} className="btn btn-glass h-12 flex-1 !bg-black/35 text-sm !text-background">
             Start again
           </button>
         </div>

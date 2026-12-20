@@ -155,7 +155,7 @@ export function TryOnSheet({ item, whatsapp, onClose }: Props) {
                 Sold out. Ask us — we may restock or have something similar.
                 <span lang="ne" className="block text-xs text-muted-foreground">स्टक सकियो</span>
               </p>
-              <a href={waHref} onClick={() => track('whatsapp_click', item.id)} className="flex h-12 items-center justify-center gap-2 bg-whatsapp text-sm font-medium text-white">
+              <a href={waHref} onClick={() => track('whatsapp_click', item.id)} className="btn btn-whatsapp flex h-12 items-center justify-center gap-2 text-sm">
                 <WhatsAppIcon className="h-5 w-5" /> Ask on WhatsApp
               </a>
             </div>
@@ -230,20 +230,20 @@ export function TryOnSheet({ item, whatsapp, onClose }: Props) {
 
               {added ? (
                 <div className="grid grid-cols-2 gap-2">
-                  <button type="button" onClick={onClose} className="h-12 border border-foreground text-sm font-medium">
+                  <button type="button" onClick={onClose} className="btn btn-outline h-12 text-sm">
                     Keep browsing
                   </button>
-                  <Link href="/bag" className="flex h-12 items-center justify-center gap-1.5 bg-foreground text-sm font-medium text-background">
+                  <Link href="/bag" className="btn btn-dark flex h-12 items-center justify-center gap-1.5 text-sm">
                     <Check className="h-4 w-4" /> View bag
                   </Link>
                 </div>
               ) : (
-                <button type="button" onClick={addToBag} className="flex h-12 w-full items-center justify-center bg-foreground text-sm font-medium tracking-wide text-background">
+                <button type="button" onClick={addToBag} className="btn btn-dark flex h-12 w-full items-center justify-center text-sm">
                   Add to bag · {formatPrice(item.price)}
                 </button>
               )}
 
-              <a href={waHref} onClick={() => track('whatsapp_click', item.id)} className="flex h-12 items-center justify-center gap-2 bg-whatsapp text-sm font-medium text-white">
+              <a href={waHref} onClick={() => track('whatsapp_click', item.id)} className="btn btn-whatsapp flex h-12 items-center justify-center gap-2 text-sm">
                 <WhatsAppIcon className="h-5 w-5" /> Order or ask on WhatsApp
               </a>
             </>

@@ -9,12 +9,24 @@
  * Run `npm run db:seed` first: it creates the categories these go into.
  */
 import 'dotenv/config';
-import { count, inArray, like } from 'drizzle-orm';
+import { and, count, inArray, like, sql } from 'drizzle-orm';
 import { db } from './index';
 import { categories, orderItems, products, productVariants } from './schema';
-import { DEMO_PRODUCTS, DEMO_SLUG_PREFIX, pexels } from '../demo-catalog';
+import { DEMO_PRODUCTS, DEMO_SLUG_PREFIX, photoUrl } from '../demo-catalog';
 
 const DEMO_LIKE = `${DEMO_SLUG_PREFIX}%`;
+
+// Older versions of `npm run db:seed` created these three without photos.
+// The demo catalog now has photographed versions, so the blank ones go.
+const OLD_STARTERS = ['linen-kurta-set', 'oversized-cotton-shirt', 'knit-cardigan'];
+
+async function removePhotolessStarters() {
+  const gone = await db
+    .delete(products)
+    .where(and(inArray(products.slug, OLD_STARTERS), sql`jsonb_array_length(${products.images}) = 0`))
+    .returning({ slug: products.slug });
+  if (gone.length) console.log(`✓ Removed ${gone.length} old starter product(s) that had no photos.`);
+}
 
 async function seed() {
   const cats = await db.select({ id: categories.id, slug: categories.slug }).from(categories);
@@ -23,6 +35,8 @@ async function seed() {
   if (missing.length) {
     throw new Error(`Missing categories: ${missing.join(', ')}. Run \`npm run db:seed\` first.`);
   }
+
+  await removePhotolessStarters();
 
   const existing = new Set(
     (await db.select({ slug: products.slug }).from(products).where(like(products.slug, DEMO_LIKE))).map((r) => r.slug)
@@ -43,7 +57,7 @@ async function seed() {
         categoryId: catId[p.category],
         price: p.price,
         compareAtPrice: p.compareAtPrice,
-        images: p.photos.map((ph) => pexels(ph.id)),
+        images: p.photos.map((ph) => photoUrl(ph.id)),
         sizeChart: p.sizeChart,
         sortOrder: 100 + i, // after the owner's own products
         createdAt,

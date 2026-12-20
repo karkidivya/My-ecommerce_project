@@ -89,7 +89,7 @@ export default async function OrderDetail({
 
       <div className="grid gap-4 md:grid-cols-2">
         <Card title="Customer">
-          <p className="text-lg font-medium">{o.customerName}</p>
+          <Link href={`/admin/customers/${o.phone}`} className="text-lg font-medium underline-offset-4 hover:underline">{o.customerName}</Link>
           <p className="mt-1 flex items-start gap-2 text-sm">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" />
             {o.address}, {o.zoneName}

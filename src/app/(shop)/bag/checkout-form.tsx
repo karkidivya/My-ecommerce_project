@@ -105,7 +105,7 @@ function Checkout({
     return (
       <div className="py-16 text-center">
         <p className="text-muted-foreground">Your bag is empty.</p>
-        <Link href="/new" className="mt-6 inline-flex h-12 items-center bg-foreground px-8 text-sm font-medium text-background">
+        <Link href="/new" className="btn btn-dark mt-6 inline-flex h-12 items-center px-8 text-sm">
           See new arrivals
         </Link>
       </div>
@@ -344,7 +344,7 @@ function Checkout({
           <button
             type="submit"
             disabled={pending || active.length === 0}
-            className="mt-5 flex h-12 w-full items-center justify-center gap-2 bg-foreground text-sm font-medium tracking-wide text-background disabled:opacity-60"
+            className="btn btn-dark mt-5 flex h-12 w-full items-center justify-center gap-2 text-sm disabled:opacity-60"
           >
             {pending && <Loader2 className="h-4 w-4 animate-spin" />}
             Place order <span lang="ne" className="text-xs opacity-70">अर्डर गर्नुहोस्</span>

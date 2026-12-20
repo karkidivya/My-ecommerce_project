@@ -1,8 +1,6 @@
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { sql } from 'drizzle-orm';
-import { db } from '@/lib/db';
-import { settings as settingsTable } from '@/lib/db/schema';
+import { saveSettingsPatch } from '@/lib/settings-save';
 import { requireAdmin } from '@/lib/auth';
 import { DEFAULT_SETTINGS, getSettings, type ShopSettings } from '@/lib/settings';
 import { Card, F, Flash, PageTitle, inputCls } from '@/components/admin/form';
@@ -28,10 +26,7 @@ async function saveSettings(formData: FormData) {
       data[k] = n;
     }
   }
-  await db
-    .insert(settingsTable)
-    .values({ id: 1, data })
-    .onConflictDoUpdate({ target: settingsTable.id, set: { data, updatedAt: sql`now()` } });
+  await saveSettingsPatch(data);
   revalidatePath('/', 'layout');
   redirect('/admin/settings?ok=Settings%20saved');
 }
@@ -73,7 +68,6 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
           {t('announcement', 'Top banner text')}
           {t('tagline', 'Tagline')}
           {t('taglineNe', 'Tagline in Nepali', undefined, { lang: 'ne' })}
-          {t('heroImage', 'Homepage photo link (optional)', 'A wide photo for the top of the homepage.')}
           {t('facebookUrl', 'Facebook page link')}
           {t('instagramUrl', 'Instagram link')}
           {t('tiktokUrl', 'TikTok link')}
