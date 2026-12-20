@@ -17,7 +17,7 @@
   //   npx wrangler secret put ADMIN_PASSWORD
   "vars": {
     "NEXT_PUBLIC_APP_NAME": "Serin Charm",
-    "NEXT_PUBLIC_APP_URL": "https://serin-charm.sagar-studio.workers.dev",
+    "NEXT_PUBLIC_APP_URL": "https://serin-charm.serincharm.workers.dev",
     // Cloudinary (for admin photo uploads). Create an *unsigned* upload preset.
     "NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME": "",
     "NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET": "pahiran_unsigned"

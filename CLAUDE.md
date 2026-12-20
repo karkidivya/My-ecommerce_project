@@ -67,7 +67,7 @@ npx tsc --noEmit && npx eslint . && npx next build
 
 ## Live site (2026-12-20)
 
-- https://serin-charm.sagar-studio.workers.dev — Cloudflare Worker `serin-charm`, Neon project `crimson-resonance-04980843` (Singapore).
+- https://serin-charm.serincharm.workers.dev — Cloudflare Worker `serin-charm`, Neon project `crimson-resonance-04980843` (Singapore).
 - Local `.env` still points at the local Postgres; the Neon URL lives only in the Cloudflare secret `DATABASE_URL`.
 - **Deploy only with `npm run cf:deploy`** (`scripts/cf-deploy.sh`): it builds the last commit in a clean worktree, because OpenNext bundles `.env` into the worker.
 - Brand logo (owner's artwork, 2026-12-20): `public/brand/mark-*.webp` (round emblem, transparent) and `logo-*.webp` (full logo on cream, 3:2), used through `LogoMark`/`Logo`/`LogoFull` in `src/components/shop/logo.tsx`. `src/app/icon.png`, `apple-icon.png` and `opengraph-image.jpg` (the share picture for links) come from the same files. Logo brown is Tailwind `brand` (#532914).
