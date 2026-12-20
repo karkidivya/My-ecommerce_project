@@ -3,7 +3,7 @@ import { Clock, MapPin, Phone } from 'lucide-react';
 import type { ShopSettings } from '@/lib/settings';
 import { telLink, viberLink, whatsappLink } from '@/lib/settings';
 import { WhatsAppIcon, ViberIcon } from './chat-icons';
-import { Logo } from './logo';
+import { LogoFull } from './logo';
 
 export function Footer({ s }: { s: ShopSettings }) {
   const socials = [
@@ -16,8 +16,8 @@ export function Footer({ s }: { s: ShopSettings }) {
     <footer className="mt-16 bg-foreground text-background">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 sm:grid-cols-3 sm:px-6">
         <div>
-          <Logo name={s.shopName} size="lg" />
-          <p className="mt-3 text-sm leading-relaxed text-background/70">{s.tagline}</p>
+          <LogoFull name={s.shopName} lazy />
+          <p className="mt-4 text-sm leading-relaxed text-background/70">{s.tagline}</p>
         </div>
 
         <div className="space-y-3 text-sm">

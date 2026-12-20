@@ -26,7 +26,7 @@ export function AdminNav() {
     <header className="sticky top-0 z-30 border-b bg-background">
       <div className="mx-auto flex h-12 max-w-5xl items-center justify-between px-3 sm:px-6">
         <Link href="/admin" className="flex items-center gap-2 whitespace-nowrap font-serif text-base font-semibold uppercase tracking-[0.12em] sm:text-xl sm:tracking-[0.16em]">
-          <LogoMark className="h-7 w-7 sm:h-8 sm:w-8" />
+          <LogoMark className="h-8 w-8 sm:h-9 sm:w-9" />
           Serin Charm <span className="hidden font-sans text-[10px] font-normal tracking-widest text-muted-foreground sm:inline">admin</span>
         </Link>
         <div className="flex shrink-0 items-center gap-3 whitespace-nowrap text-xs sm:gap-4">
