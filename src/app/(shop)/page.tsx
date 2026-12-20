@@ -1,11 +1,12 @@
 import Link from 'next/link';
 import { ArrowRight, Clock, MapPin, Phone } from 'lucide-react';
 import { getSettings, homeSectionOrder, splitLines, telLink, whatsappLink, type HomeSectionKey, type ShopSettings } from '@/lib/settings';
-import { getCategories, listProducts } from '@/lib/catalog';
+import { getCategories, listProducts, type CardProduct } from '@/lib/catalog';
 import { cld } from '@/lib/image';
 import { ProductGrid } from '@/components/shop/product-card';
-import { TrustStrip } from '@/components/shop/trust-strip';
+import { HeroCarousel } from '@/components/shop/hero-carousel';
 import { WhatsAppIcon } from '@/components/shop/chat-icons';
+import { TrustStrip } from '@/components/shop/trust-strip';
 import { Ne } from '@/components/shop/ne';
 
 export const dynamic = 'force-dynamic';
@@ -26,10 +27,17 @@ export default async function HomePage() {
   // Between drops, show the latest pieces instead of an empty section.
   const newIn =
     !wants('new') || fresh.length >= 2 ? fresh : await listProducts({ newArrivalDays: s.newArrivalDays, limit: 8 });
+  // Photos beside the hero text (only when there is no full-width hero photo).
+  const heroPicks =
+    wants('hero') && !s.heroImage
+      ? newIn.length >= 3
+        ? newIn
+        : await listProducts({ newArrivalDays: s.newArrivalDays, limit: 8 })
+      : [];
 
   const heroFirst = order[0] === 'hero';
   const render: Record<HomeSectionKey, () => React.ReactNode> = {
-    hero: () => <Hero s={s} />,
+    hero: () => <Hero s={s} picks={heroPicks} />,
     trust: () => <TrustStrip items={s.trustItems} />,
     virtual: () => <VirtualBanner s={s} />,
     new: () => <NewArrivals s={s} products={newIn} priority={heroFirst && s.heroImage ? 0 : 2} />,
@@ -61,7 +69,7 @@ function SectionHead({ eyebrow, title, ne, action }: { eyebrow: string; title: s
   );
 }
 
-function Hero({ s }: { s: ShopSettings }) {
+function Hero({ s, picks }: { s: ShopSettings; picks: CardProduct[] }) {
   return (
     <section className="relative overflow-hidden">
       {s.heroImage ? (
@@ -80,8 +88,9 @@ function Hero({ s }: { s: ShopSettings }) {
           </div>
         </div>
       ) : (
-        <div className="mx-auto max-w-6xl px-5 pb-12 pt-12 sm:px-6 sm:pt-20">
+        <div className="mx-auto max-w-6xl px-5 pb-12 pt-10 sm:px-6 sm:pt-14 md:grid md:grid-cols-[1fr_auto] md:items-center md:gap-10 md:pb-16">
           <HeroText s={s} />
+          <HeroCarousel products={picks} />
         </div>
       )}
     </section>
@@ -116,14 +125,6 @@ function HeroText({ s, light }: { s: ShopSettings; light?: boolean }) {
           <Link href="/new" className={`btn h-12 px-7 text-sm ${light ? 'btn-light' : 'btn-dark'}`}>
             {s.heroPrimaryCta} <ArrowRight className="h-4 w-4" />
           </Link>
-        )}
-        {s.heroSecondaryCta && (
-          <a
-            href={whatsappLink(s.whatsapp, 'Hi! I would like to see your latest collection.')}
-            className={`btn h-12 px-6 text-sm ${light ? 'btn-glass' : 'btn-outline'}`}
-          >
-            <WhatsAppIcon className="h-4 w-4 text-[#1faa53]" /> {s.heroSecondaryCta}
-          </a>
         )}
       </div>
     </div>

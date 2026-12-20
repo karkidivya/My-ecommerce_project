@@ -27,7 +27,6 @@ const FIELDS: Record<HomeSectionKey, Field[]> = {
     { key: 'tagline', label: 'Text under the title' },
     { key: 'taglineNe', label: 'Text under the title, Nepali', ne: true },
     { key: 'heroPrimaryCta', label: 'Main button', hint: 'Opens New arrivals. Leave empty to hide.' },
-    { key: 'heroSecondaryCta', label: 'WhatsApp button', hint: 'Leave empty to hide.' },
     { key: 'heroImage', label: 'Background photo link (optional)', hint: 'A wide photo. Leave empty for a plain background.' },
   ],
   trust: [{ key: 'trustItems', label: 'Promises, one per line', hint: 'English | नेपाली — up to 4 look best.', rows: 5 }],

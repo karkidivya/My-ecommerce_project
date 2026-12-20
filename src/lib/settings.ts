@@ -36,7 +36,6 @@ export interface ShopSettings {
   heroTitle: string;
   heroTitleItalic: string;
   heroPrimaryCta: string;
-  heroSecondaryCta: string;
   trustItems: string; // one per line: "English | नेपाली"
   virtualTitle: string;
   virtualText: string;
@@ -112,7 +111,6 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   heroTitle: 'Dressed well,',
   heroTitleItalic: 'delivered today.',
   heroPrimaryCta: 'Shop New In',
-  heroSecondaryCta: 'Ask on WhatsApp',
   trustItems: [
     'Same-day delivery | सोही दिन डेलिभरी',
     'Try at home | घरमै लगाएर हेर्नुहोस्',

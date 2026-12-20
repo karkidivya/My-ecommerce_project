@@ -22,13 +22,13 @@ export function FloatingWhatsApp({ href }: { href: string }) {
       }}
       className={cn(
         'group fixed right-4 z-30 sm:right-6',
-        onProduct ? 'bottom-24 lg:bottom-6' : 'bottom-5 sm:bottom-6'
+        onProduct ? 'bottom-24 lg:bottom-6' : 'bottom-4 sm:bottom-6'
       )}
     >
       <span aria-hidden className="absolute inset-0 rounded-full bg-[#25d366] [animation:wa-ring_2.4s_ease-out_infinite]" />
-      <span className="btn btn-whatsapp relative h-14 w-14 shadow-lift sm:w-auto sm:px-5">
-        <WhatsAppIcon className="h-7 w-7 sm:h-6 sm:w-6" />
-        <span className="hidden text-sm sm:inline">Chat with us</span>
+      <span className="btn btn-whatsapp relative h-12 w-12 shadow-lift sm:h-11 sm:w-auto sm:gap-1.5 sm:px-4">
+        <WhatsAppIcon className="h-6 w-6 sm:h-5 sm:w-5" />
+        <span className="hidden text-[13px] sm:inline">Chat with us</span>
       </span>
     </a>
   );

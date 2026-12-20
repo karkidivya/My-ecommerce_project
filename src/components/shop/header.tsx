@@ -27,7 +27,7 @@ export function Header({ s, categories }: { s: ShopSettings; categories: Categor
         </a>
       </div>
 
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+      <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between px-4 sm:h-[84px] sm:px-6">
         <Link href="/" aria-label={`${s.shopName} home`}>
           <Logo name={s.shopName} />
         </Link>
