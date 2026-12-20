@@ -62,3 +62,9 @@
   .no-scrollbar::-webkit-scrollbar { display: none; }
   .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 }
+
+/* Virtual shop loading bar */
+@keyframes vr-load {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(300%); }
+}

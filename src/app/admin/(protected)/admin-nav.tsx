@@ -23,7 +23,7 @@ export function AdminNav() {
     <header className="sticky top-0 z-30 border-b bg-background">
       <div className="mx-auto flex h-12 max-w-5xl items-center justify-between px-3 sm:px-6">
         <Link href="/admin" className="font-serif text-xl font-semibold uppercase tracking-[0.16em]">
-          Pahiran <span className="font-sans text-[10px] font-normal tracking-widest text-muted-foreground">admin</span>
+          Serin Charm <span className="font-sans text-[10px] font-normal tracking-widest text-muted-foreground">admin</span>
         </Link>
         <div className="flex items-center gap-4 text-xs">
           <Link href="/" target="_blank" className="text-muted-foreground">View shop ↗</Link>

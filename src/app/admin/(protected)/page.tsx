@@ -1,10 +1,11 @@
 import Link from 'next/link';
-import { and, asc, count, desc, eq, gte, lte, sql } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gte, like, lte, sql } from 'drizzle-orm';
 import { AlertTriangle, ArrowRight, Plus } from 'lucide-react';
 import { db } from '@/lib/db';
 import { orders, products, productVariants } from '@/lib/db/schema';
 import { DEFAULT_SETTINGS, getSettings } from '@/lib/settings';
 import { formatPrice, timeAgo, variantLabel } from '@/lib/utils';
+import { DEMO_SLUG_PREFIX } from '@/lib/demo-catalog';
 import { StatusBadge } from '@/components/admin/status-badge';
 import { Card } from '@/components/admin/form';
 
@@ -20,7 +21,7 @@ function startOfTodayNepal() {
 
 export default async function Dashboard() {
   const today = startOfTodayNepal();
-  const [s, counts, todayRow, recent, low] = await Promise.all([
+  const [s, counts, todayRow, recent, low, demoRow] = await Promise.all([
     getSettings(),
     db.select({ status: orders.status, n: count() }).from(orders).groupBy(orders.status),
     db
@@ -35,9 +36,11 @@ export default async function Dashboard() {
       .where(and(eq(products.isActive, true), lte(productVariants.stock, 1)))
       .orderBy(asc(productVariants.stock), asc(products.name))
       .limit(8),
+    db.select({ n: count() }).from(products).where(like(products.slug, `${DEMO_SLUG_PREFIX}%`)),
   ]);
   const c = (k: string) => counts.find((x) => x.status === k)?.n ?? 0;
   const needsSetup = s.phone === DEFAULT_SETTINGS.phone || s.whatsapp === DEFAULT_SETTINGS.whatsapp;
+  const demoCount = demoRow[0].n;
 
   return (
     <div className="space-y-4">
@@ -53,6 +56,16 @@ export default async function Dashboard() {
           <AlertTriangle className="h-4 w-4 shrink-0" />
           Set your real phone, WhatsApp and Viber numbers in Settings before sharing the shop link.
         </Link>
+      )}
+
+      {demoCount > 0 && (
+        <p className="flex items-start gap-2 rounded-sm border border-red-300 bg-red-50 p-3 text-sm text-red-900">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>
+            {demoCount} demo product{demoCount === 1 ? '' : 's'} with stock photos {demoCount === 1 ? 'is' : 'are'} live.
+            Remove them before sharing the shop link: <code className="font-mono">npm run db:demo:remove</code>
+          </span>
+        </p>
       )}
 
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">

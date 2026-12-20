@@ -41,6 +41,11 @@ export function Header({ s, categories }: { s: ShopSettings; categories: Categor
             </Link>
           </li>
           <li>
+            <Link href="/virtual" className="block py-2.5">
+              Virtual shop
+            </Link>
+          </li>
+          <li>
             <Link href="/shop" className="block py-2.5">
               Shop All
             </Link>

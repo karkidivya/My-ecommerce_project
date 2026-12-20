@@ -1,4 +1,4 @@
-# Pahiran (पहिरन) — clothing shop, Gaighat
+# Serin Charm (सेरिन चार्म) — clothing shop, Gaighat
 
 A mobile-first clothing store for a small shop in Gaighat, Udayapur. Customers browse on their phones (mostly from Facebook, TikTok and Instagram). They order on the site or on WhatsApp/Viber, get same-day delivery from the owner, and can try clothes on before paying.
 
@@ -41,10 +41,18 @@ npm install
 cp .env.example .env        # fill in DATABASE_URL, ADMIN_PASSWORD, JWT_SECRET
 npm run db:migrate          # creates tables (or: npm run db:push)
 npm run db:seed             # categories, delivery areas, 3 sample products
-npm run dev                 # http://localhost:3000  ·  admin: /admin
+npm run dev                 # http://localhost:3008  ·  admin: /admin
 ```
 
 Then go to **/admin/settings** and enter your real phone, WhatsApp and Viber numbers, the Google Maps link, and your eSewa/Khalti QR images. The dashboard shows a warning until you do.
+
+### Demo catalog (design preview only)
+```bash
+npm run db:seed:demo     # 13 demo products with Pexels stock photos (slugs start with demo-)
+npm run db:demo:remove   # delete them all, before sharing the shop link anywhere
+npm run demo:preview     # preview/pahiran-demo.html: clickable, works offline, no database
+```
+The photos aren't the shop's real stock, so remove them before posting the link on social media. The admin dashboard shows a red warning while any are live.
 
 ### Cloudinary (photo uploads)
 1. Create a free account at cloudinary.com.

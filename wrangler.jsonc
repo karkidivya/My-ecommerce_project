@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "pahiran",
+  "name": "serin-charm",
   "main": ".open-next/worker.js",
   "compatibility_date": "2025-08-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
@@ -16,7 +16,7 @@
   //   npx wrangler secret put JWT_SECRET
   //   npx wrangler secret put ADMIN_PASSWORD
   "vars": {
-    "NEXT_PUBLIC_APP_NAME": "Pahiran",
+    "NEXT_PUBLIC_APP_NAME": "Serin Charm",
     "NEXT_PUBLIC_APP_URL": "https://pahiran.com.np",
     // Cloudinary (for admin photo uploads). Create an *unsigned* upload preset.
     "NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME": "",

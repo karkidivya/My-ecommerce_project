@@ -11,8 +11,8 @@ const serif = Cormorant_Garamond({
   weight: ['500', '600'],
 });
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
-const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || 'Pahiran';
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3008';
+const APP_NAME = process.env.NEXT_PUBLIC_APP_NAME || 'Serin Charm';
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),

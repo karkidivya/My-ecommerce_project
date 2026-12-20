@@ -47,6 +47,19 @@ export default async function HomePage() {
 
       <TrustStrip />
 
+      {/* Virtual walk-around */}
+      <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+        <Link href="/virtual" className="flex items-center justify-between gap-4 bg-accent px-5 py-5 text-accent-foreground">
+          <span>
+            <span className="block font-serif text-2xl leading-tight">Step inside the shop</span>
+            <span className="mt-0.5 block text-sm text-accent-foreground/80">
+              Look around our racks from your phone · <span lang="ne">पसल घुम्नुहोस्</span>
+            </span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0" />
+        </Link>
+      </section>
+
       {/* New arrivals */}
       {newIn.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">

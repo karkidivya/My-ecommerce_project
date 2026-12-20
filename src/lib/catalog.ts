@@ -57,13 +57,15 @@ export async function getCategories() {
     .orderBy(asc(categories.sortOrder), asc(categories.name));
 }
 
-export async function listProducts(opts: {
+interface ListOpts {
   categoryId?: string;
   newArrivalDays: number;
   newOnly?: boolean;
   limit?: number;
   excludeId?: string;
-}): Promise<CardProduct[]> {
+}
+
+async function findProducts(opts: ListOpts) {
   const where: SQL[] = [eq(products.isActive, true)];
   if (opts.categoryId) where.push(eq(products.categoryId, opts.categoryId));
   if (opts.excludeId) where.push(ne(products.id, opts.excludeId));
@@ -72,7 +74,7 @@ export async function listProducts(opts: {
     where.push(or(gte(products.createdAt, since), eq(products.pinNew, true))!);
   }
 
-  const rows = await db.query.products.findMany({
+  return db.query.products.findMany({
     where: and(...where),
     with: { variants: { orderBy: [asc(productVariants.sortOrder)] } },
     orderBy: opts.newOnly
@@ -80,10 +82,34 @@ export async function listProducts(opts: {
       : [asc(products.sortOrder), desc(products.createdAt)],
     limit: opts.limit,
   });
+}
 
-  const cards = rows.map((r) => toCard(r, opts.newArrivalDays));
-  // Sold-out pieces sink to the bottom so the grid leads with what's buyable.
-  return cards.sort((a, b) => Number(a.soldOut) - Number(b.soldOut));
+// Sold-out pieces sink to the bottom so the grid leads with what's buyable.
+const buyableFirst = <T extends { soldOut: boolean }>(xs: T[]) => xs.sort((a, b) => Number(a.soldOut) - Number(b.soldOut));
+
+export async function listProducts(opts: ListOpts): Promise<CardProduct[]> {
+  const rows = await findProducts(opts);
+  return buyableFirst(rows.map((r) => toCard(r, opts.newArrivalDays)));
+}
+
+export interface RackVariant {
+  id: string;
+  size: string;
+  color: string;
+  colorHex: string | null;
+  stock: number;
+}
+
+/** Cards plus what the virtual shop needs to pick a size without leaving the rack. */
+export async function listRackProducts(opts: ListOpts): Promise<(CardProduct & { images: string[]; variants: RackVariant[] })[]> {
+  const rows = await findProducts(opts);
+  return buyableFirst(
+    rows.map((r) => ({
+      ...toCard(r, opts.newArrivalDays),
+      images: r.images.slice(0, 4),
+      variants: r.variants.map((v) => ({ id: v.id, size: v.size, color: v.color, colorHex: v.colorHex, stock: v.stock })),
+    }))
+  );
 }
 
 export async function getProductBySlug(slug: string) {

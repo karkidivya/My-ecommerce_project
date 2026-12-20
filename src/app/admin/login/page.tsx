@@ -22,7 +22,7 @@ export default async function AdminLoginPage({ searchParams }: { searchParams: P
   return (
     <div className="flex min-h-screen items-center justify-center bg-secondary p-4">
       <form action={loginAction} className="w-full max-w-sm border bg-card p-8">
-        <p className="text-center font-serif text-3xl font-semibold uppercase tracking-[0.18em]">Pahiran</p>
+        <p className="text-center font-serif text-3xl font-semibold uppercase tracking-[0.18em]">Serin Charm</p>
         <p className="mb-6 mt-1 text-center text-sm text-muted-foreground">Shop admin</p>
         <label className="block text-sm font-medium" htmlFor="password">Password</label>
         <input

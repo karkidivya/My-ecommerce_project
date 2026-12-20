@@ -31,7 +31,7 @@ export interface ShopSettings {
 }
 
 export const DEFAULT_SETTINGS: ShopSettings = {
-  shopName: 'Pahiran',
+  shopName: 'Serin Charm',
   tagline: 'Thoughtfully chosen clothing, delivered the same day in Gaighat.',
   taglineNe: 'गाईघाटमा सोही दिन डेलिभरी',
   announcement: 'Same-day delivery in Gaighat · Try at home, pay only for what you keep',
