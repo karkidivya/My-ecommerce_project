@@ -85,7 +85,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
     db
       .select({ type: events.type, productId: events.productId, n: count() })
       .from(events)
-      .where(since ? gte(events.createdAt, since) : undefined)
+      .where(and(inArray(events.type, ['whatsapp_click', 'viber_click']), since ? gte(events.createdAt, since) : undefined))
       .groupBy(events.type, events.productId),
   ]);
 

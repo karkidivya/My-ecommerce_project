@@ -213,7 +213,7 @@ export const events = pgTable(
   'events',
   {
     id: uuid('id').primaryKey().defaultRandom(),
-    type: text('type').notNull(), // 'whatsapp_click' | 'viber_click' | 'popup_view' | 'popup_click'
+    type: text('type').notNull(), // 'whatsapp_click' | 'viber_click' | 'popup_view' | 'popup_click' | 'login_fail'
     productId: uuid('product_id').references(() => products.id, { onDelete: 'set null' }),
     source: text('source'),
     createdAt: timestamp('created_at').defaultNow().notNull(),
