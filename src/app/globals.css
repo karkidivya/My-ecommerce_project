@@ -143,3 +143,37 @@
 .popup-backdrop { animation: popup-fade 0.25s ease-out both; }
 .popup-card { animation: popup-rise 0.38s cubic-bezier(0.2, 0.9, 0.25, 1.1) both; }
 @media (prefers-reduced-motion: reduce) { .popup-backdrop, .popup-card { animation: none; } }
+
+/* Home page rack (rack-rail.tsx). The script sets --n, --f (places from the
+   front), --s, --swing and --shade; the spacing is in piece widths. */
+/* A boutique room with a spotlight on the front piece; colours from lib/rack-theme.ts */
+.rack-room {
+  background:
+    radial-gradient(ellipse 62% 58% at 50% 42%, rgb(var(--rk-glow) / 0.22), transparent 72%),
+    linear-gradient(180deg, rgb(var(--rk-top)), rgb(var(--rk-bottom)));
+}
+/* Clothes at the ends of the rail fade into the dark */
+.rack-window {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+.rack-stage {
+  --w: min(46vw, 190px);
+  --near: 82%;
+  --far: 26%;
+  height: calc(var(--w) * 1.86 + 26px); /* room for the shadow */
+  touch-action: pan-y;
+}
+@media (min-width: 768px) {
+  .rack-stage { --w: 210px; --near: 96%; --far: 50%; }
+}
+.rack-piece {
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: 0;
+  width: var(--w);
+  transform-origin: 50% 13px;
+  transform: translateX(calc(var(--near) * var(--n) + var(--far) * var(--f)))
+    perspective(900px) rotateZ(var(--swing, 0rad)) rotateY(calc(var(--n) * -58deg)) scale(var(--s));
+}
+.rack-shade { opacity: var(--shade); pointer-events: none; }

@@ -46,6 +46,7 @@ export interface ShopSettings {
   newTitleNe: string;
   categoriesEyebrow: string;
   categoriesTitle: string;
+  rackTheme: string; // a key of RACK_THEMES (lib/rack-theme.ts)
   howEyebrow: string;
   howTitle: string;
   howSteps: string; // one per line: "Title | description | नेपाली"
@@ -58,10 +59,10 @@ export interface ShopSettings {
 
 export const HOME_SECTIONS = [
   { key: 'hero', label: 'Hero (top banner)' },
+  { key: 'categories', label: 'Clothes rack (shop by category)' },
   { key: 'trust', label: 'Promise strip' },
   { key: 'virtual', label: 'Virtual shop banner' },
   { key: 'new', label: 'New arrivals' },
-  { key: 'categories', label: 'Shop by category' },
   { key: 'how', label: 'How ordering works' },
   { key: 'visit', label: 'Visit / contact' },
 ] as const;
@@ -129,6 +130,7 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   newTitleNe: 'नयाँ आगमन',
   categoriesEyebrow: 'Browse',
   categoriesTitle: 'Shop by category',
+  rackTheme: 'walnut',
   howEyebrow: 'Simple & personal',
   howTitle: 'How ordering works',
   howSteps: [

@@ -11,12 +11,13 @@ import {
   type HomeSectionKey,
   type ShopSettings,
 } from '@/lib/settings';
+import { RACK_THEMES } from '@/lib/rack-theme';
 import { Card, F, Flash, PageTitle, inputCls } from '@/components/admin/form';
 import { SubmitButton } from '@/components/admin/ui';
 
 export const dynamic = 'force-dynamic';
 
-type Field = { key: keyof ShopSettings; label: string; hint?: string; rows?: number; ne?: boolean };
+type Field = { key: keyof ShopSettings; label: string; hint?: string; rows?: number; ne?: boolean; swatches?: boolean };
 
 /** The text each section shows. Every key here is saved by this page. */
 const FIELDS: Record<HomeSectionKey, Field[]> = {
@@ -43,6 +44,7 @@ const FIELDS: Record<HomeSectionKey, Field[]> = {
   categories: [
     { key: 'categoriesEyebrow', label: 'Small line above the title' },
     { key: 'categoriesTitle', label: 'Title' },
+    { key: 'rackTheme', label: 'Rack colour', hint: 'The colour visitors see first. They can pick another with the dots under the rack.', swatches: true },
   ],
   how: [
     { key: 'howEyebrow', label: 'Small line above the title' },
@@ -60,7 +62,7 @@ const SECTION_HELP: Record<HomeSectionKey, string> = {
   trust: 'Four small promises with icons.',
   virtual: 'Link to the 3D virtual shop.',
   new: 'Your newest clothes (shown automatically).',
-  categories: 'Buttons for each category.',
+  categories: 'A clothes rack with a button for each category.',
   how: 'Numbered steps explaining how to order.',
   visit: 'Address, hours, call and WhatsApp buttons.',
 };
@@ -162,9 +164,11 @@ export default async function HomepageEditor({ searchParams }: { searchParams: P
       </Card>
 
       {rows.map((sec) => (
-        <Card key={sec.key} title={`${sec.label} · text`}>
+        <Card key={sec.key} title={sec.key === 'categories' ? `${sec.label} · text and colour` : `${sec.label} · text`}>
           <div className="grid gap-3 sm:grid-cols-2">
-            {FIELDS[sec.key].map((f) => (
+            {FIELDS[sec.key].map((f) => f.swatches ? (
+              <RackColours key={f.key} name={f.key} label={f.label} hint={f.hint} value={String(s[f.key])} />
+            ) : (
               <F key={f.key} label={f.label} hint={f.hint} className={f.rows ? 'sm:col-span-2' : undefined}>
                 {f.rows ? (
                   <textarea
@@ -198,5 +202,29 @@ export default async function HomepageEditor({ searchParams }: { searchParams: P
         </SubmitButton>
       </div>
     </form>
+  );
+}
+
+function RackColours({ name, label, hint, value }: { name: string; label: string; hint?: string; value: string }) {
+  const current = RACK_THEMES.some((t) => t.key === value) ? value : RACK_THEMES[0].key;
+  return (
+    <fieldset className="sm:col-span-2">
+      <legend className="mb-2 text-sm font-medium">{label}</legend>
+      <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+        {RACK_THEMES.map((t) => (
+          <label key={t.key} className="cursor-pointer text-center text-xs">
+            <input type="radio" name={name} value={t.key} defaultChecked={t.key === current} className="peer sr-only" />
+            <span
+              className="mb-1 flex h-16 items-start justify-center rounded-xl border pt-4 ring-offset-2 peer-checked:ring-2 peer-checked:ring-foreground peer-focus-visible:ring-2 peer-focus-visible:ring-accent"
+              style={{ background: `linear-gradient(rgb(${t.top}), rgb(${t.bottom}))` }}
+            >
+              <span className="h-1 w-3/4 rounded-full bg-[#c9a25c]" />
+            </span>
+            {t.label}
+          </label>
+        ))}
+      </div>
+      {hint && <p className="mt-2 text-xs text-muted-foreground">{hint}</p>}
+    </fieldset>
   );
 }

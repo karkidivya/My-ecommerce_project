@@ -112,6 +112,43 @@ export async function listRackProducts(opts: ListOpts): Promise<(CardProduct & {
   );
 }
 
+export interface CategoryRackData {
+  id: string;
+  slug: string;
+  name: string;
+  items: { id: string; slug: string; name: string; price: number; image: string; isNew: boolean; soldOut: boolean }[];
+}
+
+/**
+ * The home page rack: a few pieces per category, from one query. Pieces without
+ * a photo are left off, and so are categories with nothing to hang.
+ */
+export async function listCategoryRacks(
+  cats: { id: string; slug: string; name: string }[],
+  newArrivalDays: number,
+  perCategory = 6
+): Promise<CategoryRackData[]> {
+  const rows = await findProducts({ newArrivalDays });
+  return cats
+    .map(({ id, slug, name }) => ({
+      id,
+      slug,
+      name,
+      items: buyableFirst(rows.filter((r) => r.categoryId === id && r.images[0]).map((r) => toCard(r, newArrivalDays)))
+        .slice(0, perCategory)
+        .map((p) => ({
+          id: p.id,
+          slug: p.slug,
+          name: p.name,
+          price: p.price,
+          image: p.image!,
+          isNew: p.isNew,
+          soldOut: p.soldOut,
+        })),
+    }))
+    .filter((r) => r.items.length > 0);
+}
+
 export async function getProductBySlug(slug: string) {
   return db.query.products.findFirst({
     where: and(eq(products.slug, slug), eq(products.isActive, true)),

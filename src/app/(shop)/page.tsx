@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { ArrowRight, Clock, MapPin, Phone } from 'lucide-react';
 import { getSettings, homeSectionOrder, splitLines, telLink, whatsappLink, type HomeSectionKey, type ShopSettings } from '@/lib/settings';
-import { getCategories, listProducts, type CardProduct } from '@/lib/catalog';
+import { getCategories, listCategoryRacks, listProducts, type CardProduct, type CategoryRackData } from '@/lib/catalog';
 import { cld } from '@/lib/image';
 import { ProductGrid } from '@/components/shop/product-card';
+import { CategoryRack } from '@/components/shop/category-rack';
 import { HeroCarousel } from '@/components/shop/hero-carousel';
 import { WhatsAppIcon } from '@/components/shop/chat-icons';
 import { TrustStrip } from '@/components/shop/trust-strip';
@@ -24,6 +25,7 @@ export default async function HomePage() {
     wants('new') ? listProducts({ newOnly: true, newArrivalDays: s.newArrivalDays, limit: 8 }) : Promise.resolve([] as Products),
     wants('categories') ? getCategories() : Promise.resolve([] as Categories),
   ]);
+  const racks = categories.length > 0 ? await listCategoryRacks(categories, s.newArrivalDays) : [];
   // Between drops, show the latest pieces instead of an empty section.
   const newIn =
     !wants('new') || fresh.length >= 2 ? fresh : await listProducts({ newArrivalDays: s.newArrivalDays, limit: 8 });
@@ -41,7 +43,7 @@ export default async function HomePage() {
     trust: () => <TrustStrip items={s.trustItems} />,
     virtual: () => <VirtualBanner s={s} />,
     new: () => <NewArrivals s={s} products={newIn} priority={heroFirst && s.heroImage ? 0 : 2} />,
-    categories: () => <CategoryGrid s={s} categories={categories} />,
+    categories: () => <ShopByCategory s={s} categories={categories} racks={racks} first={order[0] === 'categories'} />,
     how: () => <HowItWorks s={s} />,
     visit: () => <Visit s={s} />,
   };
@@ -177,8 +179,17 @@ function NewArrivals({ s, products, priority }: { s: ShopSettings; products: Pro
   );
 }
 
-function CategoryGrid({ s, categories }: { s: ShopSettings; categories: Categories }) {
+/** The clothes rack, or plain category links while no product has a photo yet. */
+function ShopByCategory({ s, categories, racks, first }: { s: ShopSettings; categories: Categories; racks: CategoryRackData[]; first: boolean }) {
   if (categories.length === 0) return null;
+  if (racks.length > 0) {
+    return (
+      <section className={`mx-auto max-w-6xl px-4 sm:px-6 ${first ? 'pt-6' : 'pt-14'}`}>
+        <SectionHead eyebrow={s.categoriesEyebrow} title={s.categoriesTitle} />
+        <CategoryRack racks={racks} theme={s.rackTheme} eager={first} />
+      </section>
+    );
+  }
   return (
     <section className="mx-auto max-w-6xl px-4 pt-14 sm:px-6">
       <SectionHead eyebrow={s.categoriesEyebrow} title={s.categoriesTitle} />
